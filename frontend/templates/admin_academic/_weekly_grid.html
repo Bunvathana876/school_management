@@ -1,0 +1,39 @@
+<div class="weekly-scroll" tabindex="0" role="region" aria-label="Weekly timetable, Monday to Sunday">
+  <div class="weekly-grid">
+    {% for day in result.days %}
+    <section class="weekday">
+      <div class="weekday-head">
+        <h3>{{ day.name }}<span>{{ day.date }}</span></h3>
+      </div>
+      {% for lesson in day.lessons %}
+      <article class="lesson">
+        <p class="lesson-time">{{ lesson.slot.start_time.strftime('%H:%M') }}–{{ lesson.slot.end_time.strftime('%H:%M') }}</p>
+        <p>
+          <strong class="mono">{{ lesson.subject.code }}</strong><br>
+          <span lang="km">{{ lesson.subject.name_kh }}</span><br>
+          <span>{{ lesson.subject.name_en }}</span>
+        </p>
+        <p class="text-secondary">
+          <strong class="mono">{{ lesson.section.code }}</strong> <span lang="km">{{ lesson.section.name_kh }}</span><br>
+          <span class="mono">{{ lesson.teacher.teacher_code }}</span> <span lang="km">{{ lesson.teacher.full_name_kh }}</span><br>
+          Room {{ lesson.room.room_code }}
+        </p>
+        {% if not printing %}
+        <p class="small text-secondary mono">
+          Slot #{{ lesson.slot.id }}{% if lesson.slot.replaces_slot_id %} · replaces #{{ lesson.slot.replaces_slot_id }}{% endif %}
+        </p>
+        {% endif %}
+        {% if not printing and lesson.editable %}
+        <div class="lesson-actions">
+          <a href="{{ url_for('admin_academic.timetable_editor', slot_id=lesson.slot.id) }}">Edit future lessons</a>
+          <a href="{{ url_for('admin_academic.timetable_end', slot_id=lesson.slot.id) }}">End future lessons</a>
+        </div>
+        {% endif %}
+      </article>
+      {% else %}
+      <p class="empty-day">No lessons</p>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+</div>

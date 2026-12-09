@@ -1,0 +1,14 @@
+{% extends "_shell.html" %}
+{% block title %}{{ title or 'Teacher workspace' }} · SMS{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_super.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/attendance.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/grading.css') }}">
+{% endblock %}
+{% block workspace_eyebrow %}TEACHER WORKSPACE · <span lang="km">គ្រូបង្រៀន</span>{% endblock %}
+{% block workspace_heading %}{{ heading or ('Today & Teaching Overview' if request.endpoint == 'teacher.dashboard' else 'My Teaching Week') }}{% endblock %}
+{% block workspace_content %}
+<div class="admin-workspace">
+  {% block teacher_content %}{% endblock %}
+</div>
+{% endblock %}

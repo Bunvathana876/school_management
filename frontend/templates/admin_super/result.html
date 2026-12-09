@@ -1,0 +1,28 @@
+{% extends 'admin_super/layout.html' %}
+{% block page_title %}Account updated{% endblock %}
+{% block admin_heading %}Account Action Applied{% endblock %}
+{% block admin_content %}
+<section class="panel form-panel">
+  <h2 class="h3">Account updated</h2>
+  <p>Account code: <strong class="mono">{{ result.user_code }}</strong></p>
+
+  {% if result.temporary_password %}
+  <div class="alert alert-warning" role="alert">
+    <strong>Shown once:</strong> Deliver this temporary credential privately to the verified account holder using your school’s approved procedure.
+  </div>
+  <dl class="kv-list">
+    <dt>Sign-in identifier</dt>
+    <dd class="mono">{{ result.login_normalized }}</dd>
+    <dt>Temporary password</dt>
+    <dd><code id="temporary-password" class="temporary-password">{{ result.temporary_password }}</code></dd>
+  </dl>
+  <p class="small text-secondary">Valid for 24 hours and single-use at sign-in. The user will be prompted to set a permanent password immediately. Issue a new reset if lost.</p>
+  {% else %}
+  <div class="alert alert-success">The confirmed account changes have been saved.</div>
+  {% endif %}
+
+  <div class="mt-3">
+    <a class="btn btn-primary" href="{{ url_for('admin_super.users') }}">Return to users</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'auth/layout.html' %}
+{% from 'auth/_fields.html' import field, failure %}
+{% block title %}Verify sign-in · SMS{% endblock %}
+{% block auth_content %}
+<h1 id="auth-heading" class="h2">Verify your sign-in</h1>
+<p class="text-secondary">Enter the current 6-digit code from your authenticator app. Each code can only be used once.</p>
+<p lang="km" class="small text-secondary">សូមបញ្ចូលលេខកូដ ៦ ខ្ទង់ពីកម្មវិធីផ្ទៀងផ្ទាត់របស់អ្នក។</p>
+{{ failure(error) }}
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ field(form.code, code=true) }}
+  {{ form.submit(class='btn btn-primary w-100') }}
+</form>
+<p class="auth-footer-note">Lost access to your authenticator device? Contact your school administrator.</p>
+{% endblock %}

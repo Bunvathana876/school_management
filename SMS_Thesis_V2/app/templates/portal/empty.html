@@ -1,0 +1,6 @@
+{% extends "auth/layout.html" %}
+{% block auth_content %}
+<h1 id="auth-heading">Family portal</h1>
+<p>No linked student is available. Contact the school office for help.</p>
+{% if request.endpoint != "portal.reports" %}<a href="{{ url_for('portal.reports') }}">Published reports</a>{% endif %}
+{% endblock %}

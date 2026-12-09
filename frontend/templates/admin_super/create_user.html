@@ -1,0 +1,21 @@
+{% extends 'admin_super/layout.html' %}
+{% from 'admin_super/_forms.html' import field, check %}
+{% block page_title %}Create user{% endblock %}
+{% block admin_heading %}Provision User Account{% endblock %}
+{% block admin_content %}
+<section class="panel form-panel">
+  <h2 class="h3">Create user</h2>
+  <p class="text-secondary">A unique user code is generated upon confirmation. The one-time temporary password is shown once and expires after 24 hours.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ field(form.role) }}
+    {{ field(form.login_email) }}
+    <p class="form-hint">Leave email empty to sign in by generated user code. Provisioning a login account does not send an email or create an academic profile.</p>
+    {{ check(form.verified) }}
+    <div class="action-row mt-3">
+      {{ form.submit(class='btn btn-primary') }}
+      <a class="btn btn-link" href="{{ url_for('admin_super.users') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

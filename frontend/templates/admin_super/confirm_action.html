@@ -1,0 +1,42 @@
+{% extends 'admin_super/layout.html' %}
+{% from 'admin_super/_forms.html' import check %}
+{% block page_title %}Confirm account action{% endblock %}
+{% block admin_heading %}Final Step-Up Review{% endblock %}
+{% block admin_content %}
+<section class="panel form-panel">
+  <p class="eyebrow">FINAL REVIEW</p>
+  <h2 class="h3">Confirm {{ proposal.kind.replace('_', ' ') }}</h2>
+  {% if target %}<p>Target account: <strong class="mono">{{ target.user_code }}</strong></p>{% endif %}
+
+  {% if proposal.kind == 'create_user' %}
+  <dl class="kv-list">
+    <dt>Role</dt>
+    <dd>{{ proposal.payload.role.replace('_', ' ').title() }}</dd>
+    <dt>Account email</dt>
+    <dd>{{ proposal.payload.login_email or 'Sign in by generated user code' }}</dd>
+  </dl>
+  <p class="text-secondary">The new account holder must set their own password on first sign-in.</p>
+  {% elif proposal.kind == 'update_user' %}
+  <dl class="kv-list">
+    <dt>Role</dt>
+    <dd>{{ target.role.replace('_', ' ').title() }} → {{ proposal.payload.role.replace('_', ' ').title() }}</dd>
+    <dt>Status</dt>
+    <dd>{{ 'Active' if target.is_active else 'Inactive' }} → {{ 'Active' if proposal.payload.is_active else 'Inactive' }}</dd>
+    <dt>Reason</dt>
+    <dd>{{ reasons[proposal.payload.reason] }}</dd>
+  </dl>
+  <p class="text-secondary">Existing sessions and unused temporary credentials will be revoked immediately.</p>
+  {% else %}
+  <p class="text-secondary">The current password and active sessions will be invalidated. A single-use temporary password will be displayed once for private delivery. Existing MFA remains enabled.</p>
+  {% endif %}
+
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ check(form.confirmed) }}
+    <div class="action-row mt-3">
+      {{ form.submit(class='btn btn-primary') }}
+      <a class="btn btn-link" href="{{ url_for('admin_super.users') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

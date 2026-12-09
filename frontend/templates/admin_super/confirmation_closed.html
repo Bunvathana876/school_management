@@ -1,0 +1,12 @@
+{% extends 'admin_super/layout.html' %}
+{% block page_title %}Confirmation closed{% endblock %}
+{% block admin_heading %}Confirmation Closed{% endblock %}
+{% block admin_content %}
+<section class="panel form-panel">
+  <h2 class="h3">{{ 'Action already completed' if executed else 'Confirmation expired' }}</h2>
+  <p class="text-secondary">{{ 'This action has already been applied and cannot be repeated.' if executed else 'The confirmation window expired. Review the account again to initiate a new action.' }}</p>
+  <div class="mt-3">
+    <a class="btn btn-primary" href="{{ url_for('admin_super.users') }}">Return to users</a>
+  </div>
+</section>
+{% endblock %}

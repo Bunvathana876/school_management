@@ -1,0 +1,61 @@
+{% extends 'admin_academic/layout.html' %}
+{% from 'admin_super/_forms.html' import pagination %}
+{% from '_icons.html' import icon %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h2 class="h3 mb-0 mono">{{ section.code }}</h2>
+      <span class="badge">{{ section.status }}</span>
+      <span class="badge badge-info">Term: {{ term.code }} ({{ term.status }})</span>
+    </div>
+    <p lang="km" class="mb-0 mt-1">{{ section.name_kh }}</p>
+    {% if section.name_en %}<p class="text-secondary mb-0">{{ section.name_en }}</p>{% endif %}
+  </div>
+  <div class="action-row">
+    {% if section.status == 'active' and term.status in ['setup', 'open'] %}
+    <a class="btn btn-primary" href="{{ url_for('admin_academic.enroll', section_id=section.id) }}">
+      {{ icon('user-plus', 'icon-sm') }} Enroll student
+    </a>
+    {% endif %}
+    <a class="btn btn-secondary" href="{{ url_for('admin_academic.timetable', scope='class', ref_id=section.id) }}">Timetable</a>
+    <a class="btn btn-secondary" href="{{ url_for('admin_academic.results_preview', section_id=section.id) }}">Results preview</a>
+  </div>
+</div>
+
+<p class="small text-secondary">
+  {{ total }} placement segment{{ '' if total == 1 else 's' }} · capacity limit {{ section.max_students }} students on any date. Displayed dates are inclusive; the transfer effective date belongs to the destination class while historical segments remain preserved.
+</p>
+
+{% for row, code, name in rows %}
+<article class="panel directory-item">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h3 class="h4 mb-0 mono">{{ code }}</h3>
+      <span class="badge {{ 'badge-success' if row.status == 'active' else '' }}">{{ row.status }}</span>
+      {% if row.start_date <= today < row.end_exclusive %}
+      <span class="badge badge-active">Eligible today</span>
+      {% endif %}
+    </div>
+    <p lang="km" class="mb-1 mt-1">{{ name }}</p>
+    <p class="small text-secondary mb-0 tabular">
+      {{ row.start_date }} to {{ row.end_exclusive|last_included_date }} (included)
+    </p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.attendance_summary', student_id=row.student_id, term_id=term.id) }}">
+      Attendance summary
+    </a>
+    {% if row.status == 'active' and term.status in ['setup', 'open'] %}
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.transfer', enrollment_id=row.id) }}">
+      Transfer <span class="visually-hidden">{{ code }}</span>
+    </a>
+    {% endif %}
+  </div>
+</article>
+{% else %}
+<section class="empty-state">No enrollment segments in this class.</section>
+{% endfor %}
+
+{{ pagination('admin_academic.class_detail', page, pages, dict(section_id=section.id)) }}
+{% endblock %}

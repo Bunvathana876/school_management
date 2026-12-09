@@ -1,0 +1,23 @@
+{% extends 'admin_super/layout.html' %}
+{% from 'admin_super/_forms.html' import field %}
+{% block page_title %}Edit user{% endblock %}
+{% block admin_heading %}Edit Account · {{ user.user_code }}{% endblock %}
+{% block admin_content %}
+<section class="panel form-panel">
+  <h2 class="h3">Edit {{ user.user_code }}</h2>
+  <p class="text-secondary">Role or status updates revoke active sessions immediately. Deactivating an account preserves its audit and school history.</p>
+  <p class="mb-3">Sign-in identifier: <code class="mono">{{ user.login_normalized }}</code></p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ form.expected_version(type='hidden') }}
+    {{ field(form.role) }}
+    {{ field(form.is_active) }}
+    {{ field(form.reason) }}
+    <div class="action-row mt-3">
+      {{ form.submit(class='btn btn-primary') }}
+      <a class="btn btn-link" href="{{ url_for('admin_super.users') }}">Cancel</a>
+    </div>
+  </form>
+  <p class="small text-secondary mt-3 mb-0">Codes and login identifiers remain immutable. Selected roles must match any linked school profile.</p>
+</section>
+{% endblock %}

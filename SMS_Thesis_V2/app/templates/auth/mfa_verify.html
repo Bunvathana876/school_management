@@ -1,0 +1,9 @@
+{% extends 'auth/layout.html' %}{% from 'auth/_fields.html' import field, failure %}
+{% block title %}Verify sign-in · SMS{% endblock %}
+{% block auth_content %}
+<h1 id="auth-heading" class="h2">Verify your sign-in</h1>
+<p class="text-secondary">Enter the current code from your authenticator app. Each code can be used once.</p>
+{{ failure(error) }}
+<form method="post">{{ form.hidden_tag() }}{{ field(form.code, code=true) }}{{ form.submit(class='btn btn-primary w-100') }}</form>
+<p class="small text-secondary mt-3 mb-0">Lost your authenticator? Contact your school administrator.</p>
+{% endblock %}

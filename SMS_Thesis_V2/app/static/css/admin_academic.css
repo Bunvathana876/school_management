@@ -1,0 +1,11 @@
+.setup-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+.setup-card { display: flex; align-items: center; min-height: 100px; font-weight: 600; }
+.search-row { display: flex; align-items: center; gap: 1rem; }
+.search-row .form-control { flex: 1; min-width: 0; }
+.admin-workspace p, .admin-workspace dd, .admin-workspace h3 { overflow-wrap: anywhere; }
+@media (max-width: 760px) { .setup-grid { grid-template-columns: 1fr; } .search-row { display: block; } .search-row button { margin-top: 1rem; width: 100%; } }
+.import-preview th { min-width: 10rem; }
+.import-preview td { min-width: 9rem; overflow-wrap: anywhere; }
+.import-preview th:first-child { min-width: 17rem; }
+.import-errors { margin: .5rem 0 0; padding-left: 1rem; font-weight: 400; }
+.import-preview .badge { white-space: normal; }

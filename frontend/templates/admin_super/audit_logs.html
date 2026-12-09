@@ -1,0 +1,68 @@
+{% extends 'admin_super/layout.html' %}
+{% from 'admin_super/_forms.html' import field, pagination %}
+{% from '_icons.html' import icon %}
+{% block page_title %}Audit logs{% endblock %}
+{% block admin_heading %}Security &amp; Audit Logs{% endblock %}
+{% block admin_content %}
+<div class="section-heading">
+  <div>
+    <h2 class="h3">Audit logs</h2>
+    <p class="text-secondary mb-0">{{ total }} matching event{{ '' if total == 1 else 's' }}. Read-only history; timestamps in Asia/Phnom_Penh.</p>
+  </div>
+</div>
+
+<search aria-label="Filter audit logs">
+  <form method="get" action="{{ url_for('admin_super.audit_logs') }}" class="panel audit-filters">
+    {{ field(form.actor) }}
+    {{ field(form.action) }}
+    {{ field(form.target_table) }}
+    {{ field(form.date_from) }}
+    {{ field(form.date_to) }}
+    <div class="action-row">
+      <button class="btn btn-primary" type="submit">{{ icon('search', 'icon-sm') }} Filter events</button>
+      {% if form.actor.data or form.action.data or form.target_table.data or form.date_from.data or form.date_to.data %}
+      <a class="btn btn-secondary" href="{{ url_for('admin_super.audit_logs') }}">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+</search>
+
+{% if form.page.errors %}<p class="field-errors">Enter a valid page number.</p>{% endif %}
+
+{% for row in rows %}
+<article class="panel audit-event">
+  <div class="section-heading mb-1">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h3 class="h4 mb-0 mono">{{ row.action }}</h3>
+      <span class="badge">{{ row.target_type }}{% if row.target_id %} #{{ row.target_id }}{% endif %}</span>
+    </div>
+    <time class="small text-secondary mono" datetime="{{ row.created_at.isoformat() }}">
+      {{ row.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+    </time>
+  </div>
+  <p class="small text-secondary mb-1">
+    Actor: <strong class="mono">{{ row.actor_code or 'Unknown / system' }}</strong> · Event #{{ row.id }}
+  </p>
+  <p class="mb-1">{{ row.reason }}</p>
+  <details>
+    <summary>View redacted before / after payload</summary>
+    <div class="diff-grid">
+      <div>
+        <h4 class="small text-secondary mb-1">Before</h4>
+        <pre>{{ row.before }}</pre>
+      </div>
+      <div>
+        <h4 class="small text-secondary mb-1">After</h4>
+        <pre>{{ row.after }}</pre>
+      </div>
+    </div>
+  </details>
+</article>
+{% else %}
+<section class="empty-state">
+  <p class="mb-0">No events match these filters.</p>
+</section>
+{% endfor %}
+
+{{ pagination('admin_super.audit_logs', page, pages, dict(actor=form.actor.data or '', action=form.action.data or '', target_table=form.target_table.data or '', date_from=form.date_from.data or '', date_to=form.date_to.data or '')) }}
+{% endblock %}

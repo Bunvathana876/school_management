@@ -1,0 +1,138 @@
+{% extends 'teacher/layout.html' %}
+{% set heading='Assessment gradebook' %}
+{% block teacher_content %}
+<section class="panel">
+  <div class="section-heading mb-1">
+    <div>
+      <h2 class="h3 mb-1"><span class="mono">{{ data.section.code }}</span> · <span lang="km">{{ data.subject.name_kh }}</span></h2>
+      <p class="text-secondary mb-0">
+        {{ data.book.status|title }} · Frozen policy {{ data.policy.policy_version }}{% if data.policy.is_demo %} · Demonstration{% endif %}
+      </p>
+    </div>
+    <span class="badge {{ 'badge-success' if data.book.status == 'approved' else ('badge-active' if data.book.status == 'submitted' else ('badge-warning' if data.book.status == 'returned' else '')) }}">
+      {{ data.book.status|title }}
+    </span>
+  </div>
+
+  <nav class="assessment-tabs" aria-label="Assessments">
+    {% for e in data.exams %}
+    <a class="assessment-tab{% if e.id == exam.id %} is-active{% endif %}"
+       href="{{ url_for('teacher.gradebook', book_id=data.book.id, assessment=e.id) }}"
+       {% if e.id == exam.id %}aria-current="page"{% endif %}>
+      <span>{{ e.name }}</span>
+      <span class="small mono">({{ e.local_date }})</span>
+    </a>
+    {% endfor %}
+  </nav>
+
+  <h3 class="h4 mb-1">{{ exam.name }}</h3>
+  <p class="small text-secondary mb-0">
+    Maximum <strong class="tabular">{{ exam.max_score }}</strong> · Weight <strong class="tabular">{{ exam.weight }}%</strong>. Zero is a recorded score. Missing and absent remain distinct; absent is unresolved for calculation.
+  </p>
+
+  {% if data.book.return_reason %}
+  <div class="alert alert-warning mt-3 mb-0">Returned for: {{ data.book.return_reason }}</div>
+  {% endif %}
+</section>
+
+{% if can_edit %}
+<form method="post">
+  {{ form.hidden_tag() }}
+  <section class="panel">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Grade entry roster">
+      <table class="table grade-entry-table">
+        <thead>
+          <tr>
+            <th scope="col">Student</th>
+            <th scope="col">State</th>
+            <th scope="col">Score / {{ exam.max_score }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          {% set mark = form.marks[loop.index0] %}
+          <tr>
+            <td>
+              <strong class="mono">{{ row.cell.student.student_code }}</strong><br>
+              <span lang="km">{{ row.cell.student.full_name_kh }}</span>
+              {% if row.cell.student.full_name_en %}<br><span class="small text-secondary">{{ row.cell.student.full_name_en }}</span>{% endif %}
+              {{ mark.enrollment_id() }}
+              {{ mark.expected_version() }}
+            </td>
+            <td data-label="Score state">
+              {{ mark.status(class_='form-select grading-select', aria_label='Score state for ' ~ row.cell.student.student_code) }}
+            </td>
+            <td data-label="Recorded score">
+              {{ mark.score(class_='form-control', aria_label='Score for ' ~ row.cell.student.student_code) }}
+              {% for field in mark %}
+                {% for error in field.errors %}<p class="text-danger mb-0 mt-1">{{ error }}</p>{% endfor %}
+              {% endfor %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3">No eligible students on this assessment date.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-3">
+      <button class="btn btn-primary" name="intent" value="save">Save assessment draft</button>
+    </div>
+  </section>
+</form>
+{% else %}
+<section class="panel">
+  <p class="text-secondary">This assessment is read-only.</p>
+  <div class="table-responsive" tabindex="0" role="region" aria-label="Read-only assessment scores">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Student</th>
+          <th scope="col">Recorded score / state</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><strong class="mono">{{ row.cell.student.student_code }}</strong> · <span lang="km">{{ row.cell.student.full_name_kh }}</span></td>
+          <td class="tabular">
+            <strong>{{ row.current.score if row.current.score is not none else row.current.status|title }}</strong>
+            {% if row.current.correction_id %} · <span class="badge badge-info">Amendment #{{ row.current.correction_id }}</span>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2">No eligible students on this assessment date.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if data.book.status == 'draft' %}
+<section class="panel">
+  <h3 class="h4">Submit final grades for review</h3>
+  <p class="text-secondary">Save every assessment first. Submission locks teacher score entry across this gradebook. Any unresolved absence prevents approval and calculation.</p>
+  <form method="post">
+    {{ action.hidden_tag() }}
+    <div class="form-check">
+      {{ action.confirmed(class_='form-check-input') }}
+      {{ action.confirmed.label(class_='form-check-label') }}
+    </div>
+    <button class="btn btn-primary" name="intent" value="submit">Submit final grades</button>
+  </form>
+</section>
+{% elif data.book.status == 'returned' %}
+<section class="panel">
+  <h3 class="h4">Reopen returned gradebook</h3>
+  <form method="post">
+    {{ action.hidden_tag() }}
+    <div class="form-check">
+      {{ action.confirmed(class_='form-check-input') }}
+      <label class="form-check-label" for="confirmed">I reviewed the return reason and will correct this gradebook.</label>
+    </div>
+    <button class="btn btn-primary" name="intent" value="reopen">Reopen returned gradebook</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

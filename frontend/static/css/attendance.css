@@ -1,0 +1,125 @@
+/* Teacher & Admin Attendance Views */
+
+.attendance-week-filter {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-block-end: 1rem;
+}
+
+.attendance-week-filter .form-group {
+  margin-block-end: 0;
+  min-inline-size: 190px;
+}
+
+.teacher-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: 0.875rem;
+}
+
+.teaching-day {
+  margin-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.teaching-day.is-today {
+  border: 2px solid var(--blue);
+}
+
+.teaching-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block-end: 0.55rem;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.teaching-lesson {
+  padding: 0.85rem;
+  background: var(--gray-bg);
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 3px solid var(--blue);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.lesson-time {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--blue-hover);
+  margin: 0;
+}
+
+.attendance-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  background: var(--blue-subtle);
+  border-color: var(--blue-border);
+}
+
+.attendance-card {
+  margin-block: 0 0.85rem;
+  border: 1px solid var(--border-default);
+}
+
+.attendance-card legend {
+  padding-inline: 0.45rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.attendance-marks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.mark-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 46px;
+  padding: 0.45rem 0.75rem;
+  background: var(--gray-bg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.mark-choice:hover {
+  border-color: var(--blue);
+  background: var(--blue-subtle);
+}
+
+.mark-choice:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--blue-subtle);
+  color: var(--blue-hover);
+}
+
+.mark-choice input[type="radio"] {
+  margin: 0;
+}
+
+.rate-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+  margin-block-end: 0.35rem;
+}

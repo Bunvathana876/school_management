@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-5.3.8.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_super.css') }}">
+{% endblock %}
+{% block title %}{% block page_title %}Identity & security{% endblock %} · SMS{% endblock %}
+{% block content %}
+<div class="admin-workspace">
+  <div class="workspace-heading"><div><p class="eyebrow">SUPER ADMINISTRATOR</p><h1 class="h2">Identity & security</h1></div><span class="account-code">{{ g.sms_identity.user.user_code }}</span></div>
+  <nav class="workspace-nav" aria-label="Administration">
+    <a href="{{ url_for('admin_super.dashboard') }}">Overview</a>
+    <a href="{{ url_for('admin_super.users') }}">Users</a>
+    <a href="{{ url_for('admin_super.audit_logs') }}">Audit logs</a>
+    <a href="{{ url_for('auth.change_password') }}">My password</a>
+    <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-secondary" type="submit">Sign out</button></form>
+  </nav>
+  {% if error %}<div role="alert" class="alert alert-danger">{{ error }}</div>{% endif %}
+  {% block admin_content %}{% endblock %}
+</div>
+{% endblock %}

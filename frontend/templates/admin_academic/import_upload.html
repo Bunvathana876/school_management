@@ -1,0 +1,47 @@
+{% extends 'admin_academic/layout.html' %}
+{% from 'admin_super/_forms.html' import field %}
+{% from '_icons.html' import icon %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <p class="eyebrow">BULK ONBOARDING · STEP 1 OF 2</p>
+    <h2 class="h3">Import school profiles</h2>
+  </div>
+</div>
+
+<section class="panel">
+  <h3 class="h4">1. Download UTF-8 CSV template</h3>
+  <p class="text-secondary">Save spreadsheets as <strong>CSV UTF-8 (comma delimited)</strong> to preserve Khmer script. Maximum <strong>200 data rows / 512 KiB</strong> per upload with exact header names.</p>
+  <div class="action-row">
+    {% for kind in templates %}
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.import_template', kind=kind) }}">
+      {{ icon('download', 'icon-sm') }} {{ kind.replace('_', ' ').title() }} template
+    </a>
+    {% endfor %}
+  </div>
+  <p class="small text-secondary mt-3 mb-0">
+    Student imports require YYYY-MM-DD birth dates, an existing K–12 class code in the selected term, and enrollment dates. Guardian imports create pending relationships that grant no access until verified individually under Guardian access.
+  </p>
+</section>
+
+<section class="panel form-panel">
+  <h3 class="h4">2. Validate &amp; preview upload</h3>
+  <form method="post" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    {{ field(form.kind) }}
+    {{ field(form.upload) }}
+    {{ field(form.term_id) }}
+    {{ field(form.first) }}
+    {{ field(form.last) }}
+    <p class="form-hint mb-3">All rows are validated into a short-lived preview before any records are committed. Login accounts are provisioned separately by Super Administrators.</p>
+    {{ form.submit(class='btn btn-primary') }}
+  </form>
+</section>
+
+{% if rows %}
+<section class="panel">
+  <h3 class="h4">Validation results · {{ rows|length }} rows</h3>
+  {% include 'admin_academic/_import_rows.html' %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+.attendance-week-filter { display:flex; gap:1rem; flex-wrap:wrap; align-items:end; margin-bottom:1rem; }
+.teacher-week { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; }
+.teaching-day.is-today { border:2px solid #087e8b; }
+.teaching-lesson { border-top:1px solid #dce3eb; padding:1rem 0; }
+.teaching-lesson .btn { min-height:44px; }
+.lesson-time { font-weight:700; color:#075e68; }
+.attendance-card { margin:1rem 0; }
+.attendance-card legend { float:none; width:auto; font-size:1.1rem; font-weight:600; padding:0 .4rem; }
+.attendance-marks { display:flex; flex-wrap:wrap; gap:.6rem; margin:1rem 0; }
+.mark-choice { display:flex; align-items:center; gap:.5rem; min-height:48px; padding:.65rem 1rem; border:2px solid #cad3de; border-radius:.4rem; cursor:pointer; }
+.mark-choice:has(input:checked) { border-color:#075e68; background:#e8f4f4; font-weight:700; }
+.mark-choice input { width:1.1rem; height:1.1rem; accent-color:#075e68; }
+.attendance-submit { border-top:3px solid #087e8b; margin-bottom:2rem; }
+.attendance-submit .btn,.attendance-actions .btn { min-height:48px; }
+.attendance-remark { white-space:pre-wrap; }
+.attendance-rate { margin-bottom:1rem; }
+.rate-number { font-size:1.7rem; font-weight:700; }
+@media(max-width:480px) { .teacher-week { grid-template-columns:1fr; } .attendance-marks { display:grid; grid-template-columns:1fr 1fr; } .mark-choice { padding:.6rem; } .attendance-submit .btn { width:100%; } }

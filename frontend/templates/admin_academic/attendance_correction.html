@@ -1,0 +1,23 @@
+{% extends 'admin_academic/layout.html' %}
+{% from 'admin_super/_forms.html' import field %}
+{% block academic_content %}
+<section class="panel form-panel">
+  <h2 class="h3">Prepare attendance correction</h2>
+  <p class="mb-1"><span lang="km">{{ data.name_kh }}</span> · <strong class="mono">{{ data.student_code }}</strong> · <span class="tabular">{{ data.occurrence.local_date }}</span></p>
+  <p class="text-secondary">Current mark: <strong>{{ data.current.status|title }}</strong>. This amendment preserves the original attendance record and requires fresh step-up authentication before taking effect.</p>
+  <p class="form-hint mb-3">Enter a concise school-related reason. Never record passwords, diagnoses, or private medical details.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ form.record_version(type='hidden') }}
+    {{ form.session_version(type='hidden') }}
+    {{ form.previous_correction_id(type='hidden') }}
+    {{ field(form.status) }}
+    {{ field(form.remark) }}
+    {{ field(form.reason) }}
+    <div class="action-row mt-3">
+      <button class="btn btn-primary" type="submit">Review proposed amendment</button>
+      <a class="btn btn-link" href="{{ url_for('admin_academic.attendance_detail', session_id=data.occurrence.id) }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

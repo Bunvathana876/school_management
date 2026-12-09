@@ -1,0 +1,45 @@
+{% extends 'admin_academic/layout.html' %}
+{% from 'admin_super/_forms.html' import pagination %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <h2 class="h3">Attendance review</h2>
+    <p class="text-secondary mb-0">Review dated class rosters and incomplete drafts. Finalized attendance can be amended after the teacher edit window with step-up authentication and an audited reason.</p>
+  </div>
+</div>
+
+<div class="table-responsive" tabindex="0" role="region" aria-label="Opened attendance sessions">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Class</th>
+        <th scope="col">Stored state</th>
+        <th scope="col">Review</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for occurrence, section in rows %}
+      <tr>
+        <td class="tabular">{{ occurrence.local_date }}</td>
+        <td><strong class="mono">{{ section.code }}</strong> · <span lang="km">{{ section.name_kh }}</span></td>
+        <td>
+          <span class="badge {{ 'badge-success' if occurrence.status == 'submitted' else ('badge-warning' if occurrence.status == 'draft' else '') }}">
+            {{ occurrence.status|title }}
+          </span>
+        </td>
+        <td>
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.attendance_detail', session_id=occurrence.id) }}">
+            Review attendance
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="text-secondary">No attendance sessions have been opened.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{{ pagination('admin_academic.attendance_directory', page, pages, {}) }}
+{% endblock %}

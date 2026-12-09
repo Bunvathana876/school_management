@@ -1,0 +1,125 @@
+Stage 6B technical verification — 04 December 2026
+
+Environment: macOS ARM64, Python 3.12.12, PostgreSQL 18.7.
+All database tests used disposable socket-only clusters, separate owner/runtime
+roles and synthetic data. No external database or production credentials used.
+SMS_TEST_PG_BIN below denotes the local PostgreSQL 18 binary directory.
+
+Executed checks (counts overlap; do not add them):
+
+1. Baseline targeted grading rules/integrity/IDOR/migration checks:
+   126 passed in 8.54s.
+2. After migration 0009, integrity/migration/attendance checks:
+   84 passed in 28.36s.
+3. Full regression:
+   SMS_TEST_PG_BIN=/absolute/path/to/postgresql18/bin .venv/bin/python -m pytest -q --tb=short -o faulthandler_timeout=60
+   612 passed, zero skipped, in 125.78s.
+   This run preceded the final result-preview size guard and its extra test.
+4. Final grading, migrations and IDOR regression after the size guard:
+   SMS_TEST_PG_BIN=/absolute/path/to/postgresql18/bin .venv/bin/python -m pytest -q tests/test_grading_workflow.py tests/test_migrations.py tests/test_idor_policies.py --tb=short -o faulthandler_timeout=60
+   85 passed, zero skipped, in 26.44s.
+   tests/test_grading_workflow.py contains 50 parametrized cases.
+5. Strengthened rollback check after the above run:
+   SMS_TEST_PG_BIN=/absolute/path/to/postgresql18/bin .venv/bin/python -m pytest -q tests/test_grading_workflow.py::test_audit_failure_rolls_back_scores_and_amendment --tb=short -o faulthandler_timeout=60
+   1 passed in 2.19s.
+   The injected failure skips READ audit and fails domain audit after writes
+   flush. Both draft-score changes and correction application roll back.
+6. Scoped Ruff check for changed Python files: All checks passed.
+   .venv/bin/python -m compileall -q app migrations tests: passed.
+   .venv/bin/python -m pip check: No broken requirements found.
+   No dependency changes or repository-wide lint claim.
+
+Development failures corrected before final checks:
+- Initial migration checks failed because SQLAlchemy naming conventions doubled
+  check-constraint names. op.f() now preserves exact names; PostgreSQL upgrade,
+  downgrade and schema parity passed.
+- An expired-proposal test expected a successful confirmation GET; the actual
+  409 rejection was correct. The test now constructs the stale proof explicitly.
+- An unnecessary BeautifulSoup test import was replaced with standard-library
+  parsing; no dependency was added.
+- Browser review found narrow mobile table columns and Bootstrap data-URL icons
+  rejected by CSP. Native controls, CSS ordering and bounded table scrolling
+  corrected these without weakening CSP.
+
+Review coverage:
+Role and object checks, assessment-date enrollments, forced current-state checks
+inside service transactions, action/version-bound step-up, CSRF and escaping,
+immutable original scores and correction chains, stale review rejection,
+cross-type correction isolation, allowlisted audits, Decimal/rounding, bounded
+queries and transaction rollback were reviewed and exercised. Real PostgreSQL
+runtime tests cover frozen data, submitted scores, guarded state transitions,
+concurrent drafts/amendments, typed correction targets and migration history.
+This is author review with automated/manual evidence, not independent approval.
+
+Manual browser evidence (synthetic data only):
+- Teacher: sign in, save both dated assessments, explicitly submit final book,
+  observe read-only scores. Mobile card entry at 390px and 44px tap controls.
+- Academic admin: MFA sign in, propose 18 -> 19, exact-action password/TOTP
+  step-up, explicit apply, preserved original 18 and effective 19, approve book,
+  view unpublished 84.75 / B / Passed / rank 1 result.
+- TOTP reuse rejected; a fresh time-step code succeeded.
+- Separate term: create demonstration policy, coefficients and common exams,
+  verify complete policy review and explicit step-up freeze through the UI.
+- At 360px and 768px no page overflow; admin tables scroll in labeled,
+  keyboard-focusable regions. Visible focus and Khmer glyph layout inspected.
+- Seven linked screenshots retained in this directory, without credentials.
+- Favicon 404 and expected failed-auth 422 observed; no zero-console-error claim.
+- Preview signed out and closed. Own preview process exited successfully;
+  fixture cleanup stopped its PostgreSQL cluster. Port 8773 closed, private
+  credentials file and temporary MFA key directory removed.
+
+Limits and remaining acceptance:
+Demonstration thresholds are not verified official MoEYS policy. All configured
+curriculum subjects contribute; individual elective selection is deferred.
+Short-course support is a pure calculation helper only. Approved/published
+corrections, result publication/snapshots and reports remain deferred. Native
+Khmer terminology review, 200% zoom, screen-reader/contrast checks, large-school
+load and school acceptance remain pending. No complete G4 or production-ready
+claim; no commit, deployment or external migration performed.
+
+Changed-file inventory follows (compared with the pre-Stage-6B snapshot):
+
+ARCHITECTURE.md
+README.md
+app/blueprints/admin_academic.py
+app/blueprints/teacher.py
+app/forms/grading.py
+app/models/operations.py
+app/models/publication.py
+app/security/policies.py
+app/security/step_up.py
+app/services/attendance_service.py
+app/services/audit_service.py
+app/services/grading_service.py
+app/static/css/grading.css
+app/templates/admin_academic/grade_confirmation.html
+app/templates/admin_academic/gradebook.html
+app/templates/admin_academic/gradebooks.html
+app/templates/admin_academic/grading.html
+app/templates/admin_academic/grading_form.html
+app/templates/admin_academic/layout.html
+app/templates/admin_academic/policies.html
+app/templates/admin_academic/policy.html
+app/templates/admin_academic/results_preview.html
+app/templates/teacher/gradebook.html
+app/templates/teacher/gradebooks.html
+app/templates/teacher/layout.html
+docs/04_SYSTEM_DESIGN.md
+docs/06_PRODUCT_BACKLOG.md
+docs/07_SPRINT_PLAN.md
+docs/08_AI_AGENT_BUILD_PLAYBOOK_V2.md
+docs/09_DEVELOPMENT_TESTING.md
+docs/11_DECISIONS_REFERENCES.md
+docs/STAGE_6B_GRADING.md
+docs/evidence/stage6b/amendment-applied.png
+docs/evidence/stage6b/amendment-confirm.png
+docs/evidence/stage6b/gradebook-mobile.png
+docs/evidence/stage6b/policy-frozen.png
+docs/evidence/stage6b/policy-mobile.png
+docs/evidence/stage6b/results-preview.png
+docs/evidence/stage6b/submitted-mobile.png
+docs/evidence/stage6b/test-results.txt
+docs/requirements_traceability.json
+migrations/sql/0009_grading_guards.sql
+migrations/versions/0009_grading_workflow.py
+tests/test_grading_workflow.py

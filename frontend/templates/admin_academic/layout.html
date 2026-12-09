@@ -1,0 +1,16 @@
+{% extends "_shell.html" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_super.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_academic.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/attendance.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/grading.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+{% block title %}{{ title or 'Academic administration' }} · SMS{% endblock %}
+{% block workspace_eyebrow %}ACADEMIC ADMINISTRATOR · <span lang="km">អ្នកគ្រប់គ្រងសិក្សាធិការ</span>{% endblock %}
+{% block workspace_heading %}{{ title or 'School Operations & Setup' }}{% endblock %}
+{% block workspace_content %}
+<div class="admin-workspace">
+  {% block academic_content %}{% endblock %}
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'admin_academic/layout.html' %}
+{% block academic_content %}
+<section class="panel">
+  <div class="section-heading mb-2">
+    <div>
+      <h2 class="h3 mb-1"><span class="mono">{{ data.section.code }}</span> · <span lang="km">{{ data.subject.name_kh }}</span></h2>
+      <p class="text-secondary mb-0"><span class="tabular">{{ data.date }}</span> · {{ data.subject.name_en }} · <span lang="km">{{ data.teacher.full_name_kh }}</span></p>
+    </div>
+    <span class="badge {{ 'badge-danger' if expired else ('badge-success' if data.occurrence.status == 'submitted' else 'badge-warning') }}">
+      {{ 'Locked — edit deadline passed' if expired else data.occurrence.status|title }}
+    </span>
+  </div>
+  <p class="small text-secondary mb-1">
+    <strong>{{ 'Locked — edit deadline passed' if expired else data.occurrence.status|title }}</strong>
+    {% if deadline %} · Deadline {{ deadline|import_local_time }}{% endif %}
+  </p>
+  {% if policy_error %}<div class="alert alert-warning">{{ policy_error }}</div>{% endif %}
+  <p class="small text-secondary mb-0">Original marks remain preserved. Applied amendments appear here and in term attendance rates.</p>
+</section>
+
+{% for row in rows %}
+<section class="panel directory-item mb-2">
+  <div>
+    <h3 class="h4 mb-1"><span lang="km">{{ row.name_kh }}</span>{% if row.name_en %} / {{ row.name_en }}{% endif %}</h3>
+    <p class="mb-1">
+      <span class="mono">{{ row.student_code }}</span> ·
+      <span class="badge {{ 'badge-success' if row.current.status == 'present' else ('badge-warning' if row.current.status in ['late', 'excused'] else 'badge-danger') }}">
+        <strong>{{ row.current.status|title }}</strong>
+      </span>
+      {% if row.current.correction_id %}
+      <span class="badge badge-info">Amendment #{{ row.current.correction_id }}</span>
+      {% endif %}
+    </p>
+    {% if row.current.remark %}<p class="small text-secondary mb-1">{{ row.current.remark }}</p>{% endif %}
+    {% if row.current.correction_id and row.record %}
+    <details>
+      <summary>Preserved original mark</summary>
+      <p class="small text-secondary mb-0 mt-1">{{ row.record.status|title }} · {{ row.record.remark or "No remark" }}</p>
+    </details>
+    {% endif %}
+  </div>
+  <div class="action-row">
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.attendance_summary', student_id=row.student_id, term_id=data.term.id) }}">
+      Term attendance summary
+    </a>
+    {% if correction_available and row.record %}
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.attendance_correction', record_id=row.record.id) }}">
+      Prepare correction
+    </a>
+    {% endif %}
+  </div>
+</section>
+{% else %}
+<div class="empty-state">No eligible roster.</div>
+{% endfor %}
+
+{% if not correction_available %}
+<p class="small text-secondary mt-2">Corrections are unavailable for this state. Draft sheets remain incomplete until submitted and are never counted automatically as absences.</p>
+{% endif %}
+{% endblock %}

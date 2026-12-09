@@ -1,0 +1,12 @@
+{% extends "_shell.html" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_super.css') }}">
+{% endblock %}
+{% block title %}{% block page_title %}Identity & security{% endblock %} · SMS{% endblock %}
+{% block workspace_eyebrow %}SUPER ADMINISTRATOR · <span lang="km">អ្នកគ្រប់គ្រងប្រព័ន្ធជាន់ខ្ពស់</span>{% endblock %}
+{% block workspace_heading %}{% block admin_heading %}Identity &amp; Security{% endblock %}{% endblock %}
+{% block workspace_content %}
+<div class="admin-workspace">
+  {% block admin_content %}{% endblock %}
+</div>
+{% endblock %}

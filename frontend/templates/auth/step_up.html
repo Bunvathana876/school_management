@@ -1,0 +1,23 @@
+{% extends 'auth/layout.html' %}
+{% from 'auth/_fields.html' import field, failure %}
+{% block title %}Confirm identity · SMS{% endblock %}
+{% block auth_content %}
+<h1 id="auth-heading" class="h2">Confirm your identity</h1>
+{% if expired %}
+<div class="alert alert-warning" role="alert">
+  This confirmation challenge has expired or no pending action is waiting.
+</div>
+<p class="text-secondary">Return to your workspace and initiate the action again.</p>
+{% else %}
+<p class="text-secondary">Sensitive administrative changes require fresh re-authentication. After verification, you will return to review and confirm the action.</p>
+{{ failure(error) }}
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ field(form.password, 'current-password') }}
+  {% if g.sms_identity.user.mfa_enabled %}
+    {{ field(form.code, code=true) }}
+  {% endif %}
+  {{ form.submit(class='btn btn-primary w-100') }}
+</form>
+{% endif %}
+{% endblock %}

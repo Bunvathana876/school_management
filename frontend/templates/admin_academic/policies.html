@@ -1,0 +1,36 @@
+{% extends 'admin_academic/layout.html' %}
+{% from '_icons.html' import icon %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <h2 class="h3">{{ term.name }} · grading policies</h2>
+    <p class="text-secondary mb-0">Frozen rules and common assessments are immutable. Collected attendance and gradebooks retain their exact policy provenance.</p>
+  </div>
+  {% if term.status in ['setup', 'open'] %}
+  <a class="btn btn-primary" href="{{ url_for('admin_academic.new_policy', term_id=term.id) }}">
+    {{ icon('plus', 'icon-sm') }} New demonstration policy
+  </a>
+  {% endif %}
+</div>
+
+{% for p in rows %}
+<article class="panel directory-item mb-2">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h3 class="h4 mb-0">Policy v{{ p.policy_version }}</h3>
+      <span class="badge {{ 'badge-success' if p.status == 'frozen' else 'badge-warning' }}">{{ p.status }}</span>
+      {% if p.is_demo %}<span class="badge badge-demo">Demonstration</span>{% endif %}
+      {% if term.grading_policy_id == p.id %}<span class="badge badge-active">Selected for term</span>{% endif %}
+    </div>
+    <p class="small text-secondary mb-0 mt-1 tabular">
+      Pass ≥ {{ p.pass_threshold }}% · Attendance warning &lt; {{ p.attendance_warning_threshold }}%
+    </p>
+  </div>
+  <div>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.policy_detail', policy_id=p.id) }}">Open policy</a>
+  </div>
+</article>
+{% else %}
+<section class="empty-state">No policy configured for this term.</section>
+{% endfor %}
+{% endblock %}

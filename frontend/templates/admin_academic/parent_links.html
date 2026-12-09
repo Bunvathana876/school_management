@@ -1,0 +1,46 @@
+{% extends 'admin_academic/layout.html' %}
+{% from 'admin_super/_forms.html' import pagination %}
+{% from '_icons.html' import icon %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <h2 class="h3">Guardian access</h2>
+    <p class="text-secondary mb-0">{{ total }} recorded relationship{{ '' if total == 1 else 's' }}. Pending links grant zero portal access until verified.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('admin_academic.create_link') }}">
+    {{ icon('plus', 'icon-sm') }} Link guardian and student
+  </a>
+</div>
+
+{% for link, guardian, student in rows %}
+<article class="panel directory-item">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h3 class="h4 mb-0">{{ guardian }} → {{ student }}</h3>
+      <span class="badge {{ 'badge-success' if link.status == 'active' else ('badge-warning' if link.status == 'pending' else 'badge-danger') }}">
+        {{ link.status }}
+      </span>
+    </div>
+    <p lang="km" class="mb-0 mt-1">{{ link.relationship_kh }}</p>
+    {% if link.relationship_en %}<p class="small text-secondary mb-0">{{ link.relationship_en }}</p>{% endif %}
+  </div>
+  <div class="action-row">
+    {% if link.status in ['pending', 'active'] %}
+      <a class="btn btn-outline-primary btn-sm"
+         href="{{ url_for('admin_academic.review_imported_link', link_id=link.id) if link.status == 'pending' and not link.verification_reference else url_for('admin_academic.confirm_link', link_id=link.id, expected_version=link.version, operation='verify' if link.status == 'pending' else 'revoke') }}">
+        {{ 'Verify authority' if link.status == 'pending' else 'Revoke authority' }}
+      </a>
+      {% if link.status == 'pending' %}
+      <a class="btn btn-link btn-sm" href="{{ url_for('admin_academic.confirm_link', link_id=link.id, expected_version=link.version, operation='revoke') }}">
+        Cancel pending link
+      </a>
+      {% endif %}
+    {% endif %}
+  </div>
+</article>
+{% else %}
+<section class="empty-state">No guardian relationships recorded.</section>
+{% endfor %}
+
+{{ pagination('admin_academic.parent_links', page, pages, {}) }}
+{% endblock %}

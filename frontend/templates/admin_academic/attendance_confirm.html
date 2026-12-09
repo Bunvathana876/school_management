@@ -1,0 +1,27 @@
+{% extends 'admin_academic/layout.html' %}
+{% from 'admin_super/_forms.html' import check %}
+{% block academic_content %}
+<section class="panel form-panel">
+  <p class="eyebrow">FINAL STEP-UP CONFIRMATION</p>
+  <h2 class="h3">Confirm attendance amendment</h2>
+  <p class="small text-secondary">Record #{{ proposal.target_id }} · proposal {{ proposal.status }} · expires {{ proposal.expires_at|import_local_time }}</p>
+  <dl class="kv-list">
+    <dt>Current mark</dt>
+    <dd>{{ proposal.old_data.status|title }} · {{ proposal.old_data.remark or 'No remark' }}</dd>
+    <dt>Proposed mark</dt>
+    <dd><strong>{{ proposal.proposed_change.status|title }}</strong> · {{ proposal.proposed_change.remark or 'No remark' }}</dd>
+    <dt>Reason</dt>
+    <dd>{{ proposal.reason }}</dd>
+  </dl>
+  <p class="text-secondary">Nothing changes until confirmed. Both the original mark and any prior amendments remain stored in revision history.</p>
+  {% if proposal.status == 'pending' %}
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ check(form.confirmed) }}
+    <button class="btn btn-primary" type="submit">Apply reviewed amendment</button>
+  </form>
+  {% else %}
+  <div class="alert alert-info mb-0">This proposal has already been resolved.</div>
+  {% endif %}
+</section>
+{% endblock %}

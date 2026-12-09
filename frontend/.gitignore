@@ -1,0 +1,14 @@
+.venv/
+.env
+.runtime/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+web/node_modules/
+web/.next/
+web/*.tsbuildinfo
+web/.env
+integration/tests/__pycache__/
+integration/__pycache__/
+scripts/__pycache__/

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}400 · Request could not be processed{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="eyebrow">HTTP 400</p>
+  <h1>400 · Request could not be processed</h1>
+  <p>Check the submitted form fields or request parameters and try again.</p>
+  <p lang="km" class="text-secondary small">សំណើមិនអាចដំណើរការបានទេ។ សូមពិនិត្យទិន្នន័យម្ដងទៀត។</p>
+  <div class="mt-3">
+    <a class="btn btn-secondary" href="{{ request.script_root }}/login">Return to sign in</a>
+  </div>
+</section>
+{% endblock %}

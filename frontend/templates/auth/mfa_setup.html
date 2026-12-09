@@ -1,0 +1,30 @@
+{% extends 'auth/layout.html' %}
+{% from 'auth/_fields.html' import field, failure %}
+{% block title %}Set up authenticator · SMS{% endblock %}
+{% block auth_content %}
+<h1 id="auth-heading" class="h2">Set up two-factor authentication</h1>
+<p class="text-secondary">Administrative accounts require an authenticator app (TOTP) before accessing school records.</p>
+{{ failure(error) }}
+{% if qr %}
+<ol class="auth-steps">
+  <li>Open your authenticator app (such as Google Authenticator or FreeOTP) and scan the QR code below.</li>
+  <li>Enter the current 6-digit verification code to complete enrollment.</li>
+</ol>
+<div class="mfa-qr-frame">
+  <img class="mfa-qr" src="data:image/png;base64,{{ qr }}" alt="Scan this private setup code with your authenticator app">
+</div>
+<p class="small text-secondary">Keep this QR code confidential. Enrollment expires after 10 minutes.</p>
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ field(form.code, code=true) }}
+  {{ form.submit(class='btn btn-primary w-100') }}
+</form>
+{% else %}
+<p>Open your authenticator app on your device, then start enrollment to generate your private QR code.</p>
+<form method="post">
+  {{ start_form.hidden_tag() }}
+  <input type="hidden" name="intent" value="begin">
+  <button type="submit" class="btn btn-primary w-100">Start setup</button>
+</form>
+{% endif %}
+{% endblock %}

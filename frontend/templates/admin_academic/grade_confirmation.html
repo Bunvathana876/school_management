@@ -1,0 +1,25 @@
+{% extends 'admin_academic/layout.html' %}
+{% block academic_content %}
+<section class="panel form-panel">
+  <p class="eyebrow">FINAL STEP-UP CONFIRMATION</p>
+  <h2 class="h3">Confirm grade amendment</h2>
+  <p class="small text-secondary">Proposal #{{ row.id }} · {{ row.status }} · expires {{ row.expires_at|import_local_time }}</p>
+  <dl class="kv-list">
+    <dt>Current score</dt>
+    <dd class="tabular">{{ row.old_data.status }} · {{ row.old_data.score }}</dd>
+    <dt>Proposed score</dt>
+    <dd class="tabular"><strong>{{ row.proposed_change.status }} · {{ row.proposed_change.score }}</strong></dd>
+    <dt>Reason</dt>
+    <dd>{{ row.reason }}</dd>
+  </dl>
+  <p class="text-secondary">Original scores and earlier amendments remain stored. The gradebook remains submitted and requires approval review.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-check">
+      {{ form.confirmed(class_='form-check-input') }}
+      {{ form.confirmed.label(class_='form-check-label') }}
+    </div>
+    <button class="btn btn-primary" type="submit">Apply reviewed grade override</button>
+  </form>
+</section>
+{% endblock %}

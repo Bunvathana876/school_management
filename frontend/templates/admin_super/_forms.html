@@ -1,0 +1,55 @@
+{% macro field(input) %}
+<div class="form-group">
+  {{ input.label(class='form-label') }}
+  {% if input.type == 'SelectField' %}
+    {{ input(
+      class='form-select',
+      aria_invalid='true' if input.errors else none,
+      aria_describedby=input.id ~ '-errors'
+    ) }}
+  {% else %}
+    {{ input(
+      class='form-control',
+      aria_invalid='true' if input.errors else none,
+      aria_describedby=input.id ~ '-errors'
+    ) }}
+  {% endif %}
+  <div id="{{ input.id }}-errors" class="field-errors">
+    {% for error in input.errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro check(input) %}
+<div>
+  <div class="form-check">
+    {{ input(
+      class='form-check-input',
+      aria_invalid='true' if input.errors else none,
+      aria_describedby=input.id ~ '-errors'
+    ) }}
+    {{ input.label(class='form-check-label') }}
+  </div>
+  <div id="{{ input.id }}-errors" class="field-errors">
+    {% for error in input.errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro pagination(endpoint, page, pages, filters) %}
+{% if pages > 1 %}
+<nav class="pagination-bar" aria-label="Pagination">
+  <div>
+    {% if page > 1 %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for(endpoint, page=page-1, **filters) }}">Previous</a>
+    {% endif %}
+  </div>
+  <span class="small text-secondary tabular">Page {{ page }} of {{ pages }}</span>
+  <div>
+    {% if page < pages %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for(endpoint, page=page+1, **filters) }}">Next</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endmacro %}

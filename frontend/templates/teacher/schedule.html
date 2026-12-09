@@ -1,0 +1,110 @@
+{% extends 'teacher/layout.html' %}
+{% from '_icons.html' import icon %}
+{% block teacher_content %}
+{% set ns = namespace(today_lessons=0, week_lessons=0, ready_attendance=0) %}
+{% for d in result.days %}
+  {% set ns.week_lessons = ns.week_lessons + (d.lessons|length) %}
+  {% if d.date == result.today %}
+    {% set ns.today_lessons = d.lessons|length %}
+  {% endif %}
+  {% for l in d.lessons %}
+    {% if l.available and l.occurrence is none %}
+      {% set ns.ready_attendance = ns.ready_attendance + 1 %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+
+{% if request.endpoint == 'teacher.dashboard' %}
+<div class="stats-grid" aria-label="Teaching summary">
+  <div class="stat-card">
+    <div class="stat-label"><span>Today’s Lessons</span>{{ icon('clock', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ns.today_lessons }}</div>
+    <div class="stat-meta">{{ result.today }} · Phnom Penh</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><span>Lessons This Week</span>{{ icon('calendar', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ns.week_lessons }}</div>
+    <div class="stat-meta">Week of {{ result.week }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><span>Attendance Ready</span>{{ icon('check-square', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ns.ready_attendance }}</div>
+    <div class="stat-meta">Openable lessons not yet started</div>
+  </div>
+  {% if ui_metrics and ui_metrics.gradebooks is defined %}
+  <div class="stat-card">
+    <div class="stat-label"><span>My Gradebooks</span>{{ icon('book', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ui_metrics.gradebooks.total }}</div>
+    <div class="stat-meta">{{ ui_metrics.gradebooks.draft }} draft · {{ ui_metrics.gradebooks.returned }} returned · {{ ui_metrics.gradebooks.approved }} approved</div>
+  </div>
+  {% endif %}
+</div>
+
+{% if ui_metrics and ui_metrics.profile %}
+<section class="panel panel-compact d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <div>
+    <span class="small text-secondary">Teacher profile:</span>
+    <strong class="mono">{{ ui_metrics.profile.code }}</strong> ·
+    <span lang="km">{{ ui_metrics.profile.name_kh }}</span>
+    {% if ui_metrics.profile.name_en %} · {{ ui_metrics.profile.name_en }}{% endif %}
+  </div>
+  <a class="btn btn-outline-primary btn-sm" href="{{ url_for('teacher.gradebooks') }}">{{ icon('book', 'icon-sm') }} Open gradebooks</a>
+</section>
+{% endif %}
+{% endif %}
+
+<search aria-label="Select teaching week">
+  <form method="get" action="{{ url_for('teacher.schedule') }}" class="panel panel-compact attendance-week-filter">
+    <div class="form-group">
+      <label class="form-label" for="week">Week containing</label>
+      <input class="form-control" type="date" id="week" name="week" value="{{ result.week }}" required>
+    </div>
+    <button class="btn btn-primary" type="submit">Show week</button>
+    <a class="btn btn-secondary" href="{{ url_for('teacher.dashboard') }}">This week</a>
+  </form>
+</search>
+
+<p class="small text-secondary">
+  Today: <strong class="tabular">{{ result.today }}</strong> · Phnom Penh local time. Confirm school holidays and one-off cancellations before opening attendance.
+</p>
+
+<div class="teacher-week">
+  {% for day in result.days %}
+  <section class="panel teaching-day{% if day.date == result.today %} is-today{% endif %}" aria-label="{{ day.name }} {{ day.date }}">
+    <div class="teaching-day-header">
+      <div>
+        <h2 class="h4 mb-0">{{ day.name }}{% if day.date == result.today %} · Today{% endif %}</h2>
+        <span class="small text-secondary tabular">{{ day.date }}</span>
+      </div>
+      <span class="badge">{{ day.lessons|length }}</span>
+    </div>
+
+    {% for lesson in day.lessons %}
+    <article class="teaching-lesson">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <p class="lesson-time">{{ lesson.slot.start_time.strftime('%H:%M') }}–{{ lesson.slot.end_time.strftime('%H:%M') }}</p>
+        <span class="badge {{ 'badge-success' if lesson.status == 'submitted' else ('badge-warning' if lesson.status == 'draft' else '') }}">
+          {{ lesson.status|replace('_', ' ')|title }}
+        </span>
+      </div>
+      <h3 class="h4 mb-0"><span lang="km">{{ lesson.subject.name_kh }}</span> / {{ lesson.subject.name_en }}</h3>
+      <p class="small text-secondary mb-0">
+        <strong class="mono">{{ lesson.section.code }}</strong> · <span lang="km">{{ lesson.section.name_kh }}</span> · Room {{ lesson.room.room_code }}
+      </p>
+      {% if lesson.available %}
+      <div class="mt-1">
+        <a class="btn btn-primary btn-sm w-100" href="{{ url_for('teacher.attendance_sheet', slot_id=lesson.slot.id, date=lesson.date.isoformat()) }}">
+          {{ 'Take attendance' if lesson.occurrence is none else 'View attendance' }}
+        </a>
+      </div>
+      {% else %}
+      <p class="small text-secondary mb-0">Attendance opens on the lesson date, from its start time.</p>
+      {% endif %}
+    </article>
+    {% else %}
+    <p class="small text-secondary mb-0">No assigned lessons</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+.timetable-filters { display: grid; grid-template-columns: .7fr 1.5fr 1.5fr 1fr auto; gap: 1rem; align-items: end; }
+.weekly-scroll { overflow-x: auto; }
+.weekly-grid { display: grid; grid-template-columns: repeat(7,minmax(9rem,1fr)); gap: .5rem; }
+.weekday { min-width: 0; background: #f5f7fa; border: 1px solid #dce3eb; border-radius: .5rem; padding: .65rem; }
+.weekday h3 { margin: 0 0 .75rem; font-size: .95rem; }
+.weekday h3 span { display: block; color: #52647a; font-size: .8rem; font-weight: normal; }
+.lesson { background: #fff; border: 1px solid #cee0e3; border-left: 3px solid #087e8b; padding: .65rem; margin-bottom: .7rem; border-radius: .3rem; overflow-wrap: anywhere; }
+.lesson p { margin: 0 0 .65rem; font-size: .85rem; line-height: 1.6; }
+.lesson p.lesson-time { font-size: .95rem; font-weight: 700; color: #075e68; }
+.lesson-actions { display: grid; gap: .5rem; font-size: .8rem; }
+.lesson-actions a { min-height: 32px; }
+.empty-day { color: #52647a; font-size: .85rem; }
+.schedule-feedback { white-space: pre-line; margin: 1rem 0; }
+.print-controls { margin-bottom: 1rem; }
+.print-controls button { padding: .75rem; cursor: pointer; }
+.print-title { font-size: 1.5rem; }
+@media(max-width:760px) { .timetable-filters { grid-template-columns: 1fr; } .weekly-grid { grid-template-columns: repeat(7,minmax(13rem,1fr)); } }
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  html:root { background: #fff; }
+  body { background: #fff; color: #111; min-height: auto; }
+  body > header, .print-controls { display: none !important; }
+  main#main-content { max-width: none; width: auto; padding: 0; margin: 0; }
+  .weekly-scroll { overflow: visible; }
+  .weekly-grid { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 3mm; }
+  .weekday { padding: 2mm; border-radius: 0; background: #fff; }
+  .weekday h3 { font-size: 10pt; }
+  .weekday h3 span, .lesson p, .lesson p.lesson-time { font-size: 8pt; }
+  .lesson { padding: 2mm; break-inside: avoid; border-color: #888; }
+  .print-note { font-size: 8pt; }
+}

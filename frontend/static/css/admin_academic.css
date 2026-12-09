@@ -1,0 +1,114 @@
+/* Academic Admin Workspace — Setup Catalogs, Rosters, Links & CSV Import */
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.85rem;
+  margin-block-end: 1.25rem;
+}
+
+.setup-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: 96px;
+  padding: 1rem 1.15rem;
+  background: var(--white);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  color: var(--navy);
+  text-decoration: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.setup-card:hover {
+  border-color: var(--blue);
+  background: var(--blue-subtle);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.setup-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.setup-card-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--navy);
+}
+
+.setup-card-count {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.search-row .form-group {
+  margin-block-end: 0;
+}
+
+.directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.directory-item {
+  margin-block-end: 0;
+  padding: 1rem 1.2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.85rem 1.25rem;
+  align-items: center;
+}
+
+.directory-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  margin-block-start: 0.35rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.import-preview th {
+  min-inline-size: 9.5rem;
+}
+
+.import-preview td {
+  min-inline-size: 8.5rem;
+  overflow-wrap: anywhere;
+}
+
+.import-preview th:first-child {
+  min-inline-size: 16rem;
+}
+
+.import-errors {
+  margin: 0.4rem 0 0;
+  padding-inline-start: 1.1rem;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--status-err-text);
+}
+
+@media (max-width: 720px) {
+  .search-row,
+  .directory-item {
+    grid-template-columns: 1fr;
+  }
+}

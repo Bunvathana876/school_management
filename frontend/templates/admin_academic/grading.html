@@ -1,0 +1,44 @@
+{% extends 'admin_academic/layout.html' %}
+{% from '_icons.html' import icon %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <h2 class="h3">Assessments &amp; grading</h2>
+    <p class="text-secondary mb-0">Configure a complete versioned grading policy, freeze it after review, then open teacher gradebooks. Rules remain labeled Demonstration until official school approval.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('admin_academic.gradebooks') }}">{{ icon('book', 'icon-sm') }} Gradebook review &amp; setup</a>
+</div>
+
+<div class="cards-grid-2">
+  <section class="panel">
+    <h3 class="h4">Term policies</h3>
+    <p class="small text-secondary">Select a K–12 term to configure or inspect its versioned grading policy and assessments.</p>
+    {% for term in terms %}
+    <div class="panel panel-compact d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+      <div>
+        <strong class="mono">{{ term.code }}</strong> · {{ term.name }}
+        <span class="badge">{{ term.status }}</span>
+      </div>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.grading_policies', term_id=term.id) }}">Manage policies</a>
+    </div>
+    {% else %}
+    <p class="text-secondary mb-0">No K–12 terms.</p>
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <h3 class="h4">Unpublished class calculations</h3>
+    <p class="small text-secondary">Previews compute weighted averages and competition ranks from approved gradebooks and the term-end cohort without publishing results.</p>
+    {% for section in sections %}
+    <div class="panel panel-compact d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+      <div>
+        <strong class="mono">{{ section.code }}</strong> · <span lang="km">{{ section.name_kh }}</span>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.results_preview', section_id=section.id) }}">Preview calculation</a>
+    </div>
+    {% else %}
+    <p class="text-secondary mb-0">No class sections.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

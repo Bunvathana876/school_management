@@ -1,0 +1,28 @@
+{% extends '_shell.html' %}
+{% from '_icons.html' import icon %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+{% block title %}Published reports · SMS{% endblock %}
+{% block workspace_heading %}Published Reports{% endblock %}
+{% block workspace_content %}
+<section class="panel">
+  <h2 id="auth-heading" class="h3"><span lang="km">របាយការណ៍លទ្ធផលសិក្សា</span> · Published reports</h2>
+  <p class="text-secondary">Sample / Demonstration reports. Only published results for your account or currently verified children appear here.</p>
+  {% for row, context in rows %}
+  <article class="panel panel-compact report-card-row mt-2">
+    <div>
+      <h3 class="h4 mb-1" lang="km">{{ row.identity_snapshot.name_kh }}</h3>
+      <p class="small text-secondary mb-0">
+        {{ row.identity_snapshot.name_en }} · <span class="mono">{{ row.identity_snapshot.student_code }}</span> · {{ context.year }} · {{ context.term }} · <span lang="km">{{ row.identity_snapshot.section_kh }}</span>
+      </p>
+    </div>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('portal.download_report', result_id=row.id) }}">
+      {{ icon('download', 'icon-sm') }} <span lang="km">ទាញយក PDF</span> / Download PDF
+    </a>
+  </article>
+  {% else %}
+  <p class="text-secondary mb-0">No published report is available for your current account or verified relationships.</p>
+  {% endfor %}
+</section>
+{% endblock %}

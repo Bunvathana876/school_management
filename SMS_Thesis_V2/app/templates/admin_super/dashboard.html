@@ -1,0 +1,5 @@
+{% extends 'admin_super/layout.html' %}
+{% block admin_content %}
+<section class="panel"><p class="eyebrow">ACCOUNT ADMINISTRATION</p><h2 class="h3">Manage school access</h2><p class="text-secondary">Create accounts, review roles and status, and help verified account holders reset their passwords.</p><a class="btn btn-primary" href="{{ url_for('admin_super.users') }}">Manage users</a></section>
+<section class="panel"><p class="eyebrow">SECURITY HISTORY</p><h2 class="h3">Review recorded activity</h2><p class="text-secondary">Search the read-only audit history. Sensitive and academic payloads remain restricted.</p><a class="btn btn-outline-primary" href="{{ url_for('admin_super.audit_logs') }}">View audit logs</a></section>
+{% endblock %}

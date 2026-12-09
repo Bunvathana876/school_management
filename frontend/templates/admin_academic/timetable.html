@@ -1,0 +1,76 @@
+{% extends 'admin_academic/layout.html' %}
+{% from '_icons.html' import icon %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/schedule.css') }}">
+{% endblock %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <p class="eyebrow">RECURRING WEEKLY LESSONS</p>
+    <h2 class="h3">Timetable builder</h2>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-secondary" href="{{ url_for('admin_academic.assignments') }}">Teaching assignments</a>
+    <a class="btn btn-primary" href="{{ url_for('admin_academic.timetable_editor') }}">{{ icon('plus', 'icon-sm') }} Add lesson</a>
+  </div>
+</div>
+
+<search aria-label="Filter weekly timetable">
+  <form method="get" class="panel panel-compact timetable-filters">
+    <div class="form-group">
+      <label for="scope" class="form-label">View by</label>
+      <select id="scope" name="scope" class="form-select">
+        <option value="class"{{ ' selected' if scope == 'class' }}>Class</option>
+        <option value="teacher"{{ ' selected' if scope == 'teacher' }}>Teacher</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="class_section_id" class="form-label">Class (class view)</label>
+      <select id="class_section_id" name="class_section_id" class="form-select">
+        <option value="0">Choose class</option>
+        {% for id, label in choices.class_section_id %}
+        <option value="{{ id }}"{{ ' selected' if scope == 'class' and ref_id == id }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="teacher_id" class="form-label">Teacher (teacher view)</label>
+      <select id="teacher_id" name="teacher_id" class="form-select">
+        <option value="0">Choose teacher</option>
+        {% for id, label in choices.teacher_id %}
+        <option value="{{ id }}"{{ ' selected' if scope == 'teacher' and ref_id == id }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="week" class="form-label">Week containing</label>
+      <input id="week" name="week" type="date" value="{{ week }}" required class="form-control">
+    </div>
+    <button class="btn btn-primary" type="submit">Show week</button>
+  </form>
+</search>
+
+{% if result %}
+<section class="panel">
+  <div class="section-heading">
+    <div>
+      <h2 class="h3 mb-1" lang="km">{{ result.title }}</h2>
+      <p class="small text-secondary mb-0 tabular">Week of {{ result.week }} · Asia/Phnom_Penh</p>
+    </div>
+    <div class="action-row">
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.timetable_print', scope=scope, ref_id=ref_id, week=week.isoformat()) }}">
+        {{ icon('printer', 'icon-sm') }} Print / Save PDF
+      </a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.timetable_export', scope=scope, ref_id=ref_id, week=week.isoformat()) }}">
+        {{ icon('download', 'icon-sm') }} Export CSV
+      </a>
+    </div>
+  </div>
+  <p class="small text-secondary">Scroll horizontally on narrower viewports to inspect every day. Confirm holidays and one-off cancellations separately.</p>
+  {% include 'admin_academic/_weekly_grid.html' %}
+</section>
+{% else %}
+<section class="empty-state">Choose a class or teacher and a week to view its timetable.</section>
+{% endif %}
+{% endblock %}

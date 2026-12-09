@@ -1,0 +1,44 @@
+{% macro field(input, autocomplete='off', code=false, identifier=false) %}
+<div class="form-group">
+  {{ input.label(class='form-label') }}
+  {% if code %}
+    {{ input(
+      class='form-control auth-otp-input',
+      autocomplete='one-time-code',
+      inputmode='numeric',
+      pattern='[0-9]{6}',
+      maxlength=6,
+      value='',
+      autocorrect='off',
+      autocapitalize='none',
+      spellcheck='false',
+      aria_invalid='true' if input.errors else none,
+      aria_describedby=input.id ~ '-errors'
+    ) }}
+  {% elif identifier %}
+    {{ input(
+      class='form-control',
+      autocomplete=autocomplete,
+      autocorrect='off',
+      autocapitalize='none',
+      spellcheck='false',
+      aria_invalid='true' if input.errors else none,
+      aria_describedby=input.id ~ '-errors'
+    ) }}
+  {% else %}
+    {{ input(
+      class='form-control',
+      autocomplete=autocomplete,
+      aria_invalid='true' if input.errors else none,
+      aria_describedby=input.id ~ '-errors'
+    ) }}
+  {% endif %}
+  <div id="{{ input.id }}-errors" class="field-errors">
+    {% for error in input.errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro failure(error) %}
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+{% endmacro %}

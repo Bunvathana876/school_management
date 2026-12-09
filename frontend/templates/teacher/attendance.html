@@ -1,0 +1,135 @@
+{% set heading='Class attendance' %}
+{% extends 'teacher/layout.html' %}
+{% from 'admin_super/_forms.html' import check %}
+{% block teacher_content %}
+<section class="panel">
+  <div class="section-heading mb-2">
+    <div>
+      <h2 class="h3 mb-1"><span class="mono">{{ data.section.code }}</span> · <span lang="km">{{ data.subject.name_kh }}</span></h2>
+      <p class="text-secondary mb-0">{{ data.subject.name_en }} · <span class="tabular">{{ data.date }}</span> · <span class="mono">{{ data.slot.start_time.strftime('%H:%M') }}–{{ data.slot.end_time.strftime('%H:%M') }}</span></p>
+    </div>
+    {% if data.occurrence %}
+    <span class="badge {{ 'badge-danger' if expired else ('badge-success' if data.occurrence.status == 'submitted' else 'badge-warning') }}">
+      {{ 'Locked — edit deadline passed' if expired else data.occurrence.status|title }}
+    </span>
+    {% else %}
+    <span class="badge">Not opened</span>
+    {% endif %}
+  </div>
+
+  <form method="get" class="attendance-week-filter mt-2">
+    <div class="form-group">
+      <label class="form-label" for="date">Lesson date</label>
+      <input class="form-control" type="date" id="date" name="date" value="{{ data.date }}" required>
+    </div>
+    <button class="btn btn-outline-primary" type="submit">Show date</button>
+  </form>
+
+  {% if policy_error %}<div class="alert alert-warning" role="alert">{{ policy_error }}</div>{% endif %}
+
+  {% if data.occurrence %}
+    <p class="small text-secondary">
+      <strong>{{ 'Locked — edit deadline passed' if expired else data.occurrence.status|title }}</strong>
+      {% if deadline %} · Edit deadline: {{ deadline|import_local_time }}{% endif %}
+    </p>
+  {% else %}
+    <p class="text-secondary">Not opened. Students stay unmarked until you explicitly record their attendance.</p>
+  {% endif %}
+
+  {% if policy and policy.is_demo %}
+    <p class="small text-secondary">Demonstration policy {{ policy.policy_version }}. School approval is still required.</p>
+  {% endif %}
+
+  {% if can_open %}
+  <form method="post" class="mt-2">
+    {{ opening.hidden_tag() }}
+    {{ check(opening.held_confirmed) }}
+    <button class="btn btn-primary" name="intent" value="open">{{ "Refresh draft roster" if data.occurrence else "Open attendance" }}</button>
+  </form>
+  {% elif not can_edit %}
+  <p class="small text-secondary mb-0">This sheet is read-only. An academic administrator reviews finalized attendance after the edit window. Incomplete drafts are excluded from attendance rates.</p>
+  {% endif %}
+</section>
+
+{% if can_edit %}
+<form method="post" data-attendance-form>
+  {{ form.hidden_tag() }}
+  {{ form.expected_version(type='hidden') }}
+
+  <div class="panel panel-compact attendance-actions">
+    <button type="submit" class="btn btn-outline-primary btn-sm" name="intent" value="mark_all_present" data-mark-present>
+      Mark all present
+    </button>
+    <p id="attendance-feedback" class="small mb-0" role="status" aria-live="polite">
+      Review each student. “Mark all present” changes the displayed form only.
+    </p>
+  </div>
+
+  {% for row in rows %}
+    {% set mark = form.marks[loop.index0] %}
+    <fieldset class="panel attendance-card">
+      <legend><span lang="km">{{ row.name_kh }}</span>{% if row.name_en %} / {{ row.name_en }}{% endif %}</legend>
+      <p class="small text-secondary mono mb-2">{{ row.student_code }}</p>
+      {{ mark.enrollment_id(type='hidden') }}
+      {{ mark.expected_version(type='hidden') }}
+      <div class="attendance-marks">
+        {% for option in mark.status %}
+        <label class="mark-choice mark-{{ option.data }}">
+          {{ option }}
+          <span>{{ option.label.text }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <div class="form-group mb-0">
+        {{ mark.remark.label(class='form-label') }}
+        {{ mark.remark(class='form-control', rows=2, placeholder='Brief school-related note; do not enter diagnoses or private medical details.') }}
+        {% for field in mark %}
+          {% for err in field.errors %}<p class="field-errors">{{ err }}</p>{% endfor %}
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+
+  <div class="panel attendance-submit">
+    {{ check(form.reviewed) }}
+    <div class="action-row">
+      {% if data.occurrence.status == 'draft' %}
+      <button class="btn btn-secondary" name="intent" value="draft">Save draft</button>
+      {% endif %}
+      <button class="btn btn-primary" name="intent" value="submit">
+        {{ 'Submit complete roster' if data.occurrence.status == 'draft' else 'Save reviewed corrections' }}
+      </button>
+    </div>
+    <p class="small text-secondary mt-2 mb-0">Drafts do not affect rates. Submitting requires an explicit mark for every eligible student.</p>
+  </div>
+</form>
+<script src="{{ url_for('static', filename='js/attendance.js') }}" defer></script>
+{% else %}
+<div class="attendance-read-list">
+  {% for row in rows %}
+  <article class="panel directory-item mb-2">
+    <div>
+      <h3 class="h4 mb-1"><span lang="km">{{ row.name_kh }}</span>{% if row.name_en %} / {{ row.name_en }}{% endif %}</h3>
+      <p class="mb-1">
+        <span class="mono">{{ row.student_code }}</span> ·
+        <span class="badge {{ 'badge-success' if row.current.status == 'present' else ('badge-warning' if row.current.status in ['late', 'excused'] else 'badge-danger') }}">
+          <strong>{{ row.current.status|title }}</strong>
+        </span>
+        {% if row.current.correction_id %}
+        <span class="badge badge-info">Amended by academic administrator</span>
+        {% endif %}
+      </p>
+      {% if row.current.remark %}<p class="small text-secondary mb-0">{{ row.current.remark }}</p>{% endif %}
+    </div>
+    <div>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('teacher.attendance_summary', student_id=row.student_id, term_id=data.term.id) }}">
+        Attendance in my assigned subjects
+      </a>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">No dated enrollment records for this lesson.</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

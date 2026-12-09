@@ -1,0 +1,13 @@
+{% macro field(input) %}
+<div class="mb-3">{{ input.label(class='form-label') }}{{ input(class='form-control', aria_describedby=input.id ~ '-errors') }}<div id="{{ input.id }}-errors" class="field-errors">{% for error in input.errors %}<p>{{ error }}</p>{% endfor %}</div></div>
+{% endmacro %}
+{% macro check(input) %}
+<div class="form-check my-4">{{ input(class='form-check-input', aria_describedby=input.id ~ '-errors') }}{{ input.label(class='form-check-label') }}<div id="{{ input.id }}-errors" class="field-errors">{% for error in input.errors %}<p>{{ error }}</p>{% endfor %}</div></div>
+{% endmacro %}
+{% macro pagination(endpoint, page, pages, filters) %}
+{% if pages > 1 %}<nav class="pagination-bar" aria-label="Pagination">
+{% if page > 1 %}<a class="btn btn-outline-secondary" href="{{ url_for(endpoint, page=page-1, **filters) }}">Previous</a>{% endif %}
+<span>Page {{ page }} of {{ pages }}</span>
+{% if page < pages %}<a class="btn btn-outline-secondary" href="{{ url_for(endpoint, page=page+1, **filters) }}">Next</a>{% endif %}
+</nav>{% endif %}
+{% endmacro %}

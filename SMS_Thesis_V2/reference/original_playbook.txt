@@ -1,0 +1,343 @@
+# Master AI Agent Build Playbook: Zero-Trust Cambodian School Management System
+
+**How to use this file:**
+1. Paste **Prompt 0** into your AI coding agent first to generate `ARCHITECTURE.md`.
+2. Review `ARCHITECTURE.md` to confirm the folder structure, database tables, and security rules.
+3. Run **Prompt 1 through Prompt 14** sequentially. After each prompt, test the generated code and commit your progress to Git (`git add . && git commit -m "Complete Step X"`).
+
+---
+
+## Prompt 0: Lock In Full System Architecture (`ARCHITECTURE.md`)
+
+> Before writing any application code, create a comprehensive `ARCHITECTURE.md` file in the root of this repository as the single source of truth for the entire project. Do not generate feature code yet—only generate `ARCHITECTURE.md` and confirm you understand all rules.
+>
+> ### 1. Project Identity & Domain Scope
+> - **System:** Production-Ready School Management System for a private school in Cambodia.
+> - **Curriculum Tracks:**
+>   1. **Khmer General Knowledge Program (MoEYS 6-3-3 structure):** Grades 1–6 (Primary), Grades 7–9 (Lower Secondary), Grades 10–12 (Upper Secondary with Science and Social Science streams), supporting monthly exams, Semester 1 & Semester 2 exams, subject coefficients, and MoEYS grading scales (`A: 90–100, B: 80–89, C: 70–79, D: 60–69, E: 50–59, F: <50`).
+>   2. **Short Courses:** Modular skill courses (English, Chinese, Computer) with flexible intake terms and percentage/pass-fail grading.
+> - **Out of Scope:** Finance, tuition billing, and payment gateways are strictly excluded (Phase 2).
+> - **Localization:** Full UTF-8 support for Khmer script (`Noto Sans Khmer`) and English across all forms, CSV imports (UTF-8 BOM), and PDF report cards.
+>
+> ### 2. Tech Stack & Production Topology
+> - **Backend:** Python 3.12+, Flask (Application Factory pattern + Blueprints), SQLAlchemy ORM, Flask-Migrate (Alembic), Flask-Login, Flask-WTF (CSRF), PyOTP, WeasyPrint.
+> - **Database:** PostgreSQL 18+ with `JSONB` audit payloads and separated database roles (`sms_owner` for migrations only; `sms_app_user` for restricted runtime CRUD with `UPDATE`/`DELETE` revoked on `audit_logs`).
+> - **Production Stack:** `Nginx` (TLS/HTTPS + security headers) -> `Gunicorn` (non-root container) -> `PostgreSQL` (private internal Docker network, port `5432` closed to the public).
+>
+> ### 3. Zero-Trust Security Architecture (NIST SP 800-207)
+> Every HTTP request passes through a **5-Gate Zero-Trust Pipeline**:
+> - **Gate 1 (Transport & CSRF):** HTTPS enforced in production, `HttpOnly` + `SameSite=Strict` + `Secure` cookies, CSRF token required on all state-changing requests.
+> - **Gate 2 (Deny-by-Default Session Guard):** Global `@app.before_request` blocks all routes unless explicitly decorated `@public` or static. Verifies `user.is_active`, forces `must_change_password` redirect on first login, enforces TOTP MFA (`mfa_verified`) for `super_admin` and `academic_admin`, validates `User-Agent` binding to detect session hijacking, and enforces a 20-minute inactivity timeout.
+> - **Gate 3 (RBAC Route Guard):** `@role_required(...)` enforces permissions across the **5 roles**: `super_admin`, `academic_admin`, `teacher`, `student`, `parent`.
+> - **Gate 4 (Step-Up Authentication):** `@step_up_required(max_age=300)` forces fresh password/MFA confirmation before high-risk actions (role changes, unlocking finalized terms, overriding locked grades/attendance).
+> - **Gate 5 (ABAC Object-Level Ownership & Immutable Audit):** `app/security/policies.py` verifies object-level ownership (`can_teacher_manage_slot`, `can_teacher_grade_assessment`, `can_user_view_student`) to prevent IDOR, while `audit_service.py` writes append-only records to `audit_logs`.
+>
+> ### 4. Complete Directory Blueprint
+> ```text
+> school_management_system/
+> ├── ARCHITECTURE.md
+> ├── BUILD_PROMPTS.md
+> ├── run.py
+> ├── requirements.txt
+> ├── .env.example
+> ├── .gitignore
+> ├── Dockerfile
+> ├── docker-compose.yml
+> ├── nginx/
+> │   └── default.conf
+> ├── scripts/
+> │   ├── init_db_roles.sql
+> │   └── backup_db.sh
+> ├── app/
+> │   ├── __init__.py              # create_app() factory, extensions, blueprint registration
+> │   ├── config.py                # Development, Testing, Production configs
+> │   ├── extensions.py            # db, migrate, login_manager, csrf instances
+> │   ├── models/
+> │   │   ├── __init__.py
+> │   │   ├── user.py              # User, ParentStudent
+> │   │   ├── academic.py          # AcademicYear, Term, GradeProgram, Subject, Classroom, SchoolSetting
+> │   │   ├── enrollment.py        # ClassSection, Enrollment, TimetableSlot
+> │   │   ├── operations.py        # AttendanceRecord, Assessment, StudentScore
+> │   │   └── audit.py             # AuditLog
+> │   ├── security/
+> │   │   ├── __init__.py
+> │   │   ├── decorators.py        # @public, @role_required, @step_up_required
+> │   │   ├── session_guard.py     # Global @before_request Zero-Trust verification
+> │   │   └── policies.py          # Object-level ABAC ownership checks
+> │   ├── services/
+> │   │   ├── __init__.py
+> │   │   ├── audit_service.py     # Append-only audit logger
+> │   │   ├── schedule_service.py  # Timetable interval overlap conflict engine
+> │   │   ├── grading_service.py   # MoEYS coefficient average, rank & short-course grading
+> │   │   ├── import_service.py    # UTF-8 BOM CSV bulk validator & importer
+> │   │   └── pdf_service.py       # WeasyPrint Khmer/English report card generator
+> │   ├── blueprints/
+> │   │   ├── __init__.py
+> │   │   ├── auth.py              # Login, MFA setup/verify, Step-up auth, Password reset
+> │   │   ├── admin_super.py       # Users, Roles, Global grading/attendance rules, Audit logs
+> │   │   ├── admin_academic.py    # Terms, Classes, Enrollments, Timetable, Overrides, PDFs
+> │   │   ├── teacher.py           # My schedule, Mobile attendance, Gradebook
+> │   │   └── portal.py            # Shared Student & Parent portal (with child switcher)
+> │   ├── static/
+> │   │   ├── css/
+> │   │   └── fonts/               # NotoSansKhmer-Regular.ttf, NotoSansKhmer-Bold.ttf
+> │   └── templates/
+> │       ├── base.html
+> │       ├── errors/              # 403.html, 404.html, 500.html
+> │       ├── auth/
+> │       ├── admin_super/
+> │       ├── admin_academic/
+> │       ├── teacher/
+> │       ├── portal/
+> │       └── pdf/                 # report_card_k12.html, report_card_short.html
+> ├── migrations/
+> └── tests/
+>     ├── conftest.py
+>     ├── test_auth_zerotrust.py
+>     ├── test_schedule_conflicts.py
+>     ├── test_grading.py
+>     └── test_idor_policies.py
+> ```
+>
+> ### 5. Coding Standards & Invariants
+> 1. **Soft Deletes Only:** Never hard-delete users or academic records; use `is_active = False` and `deleted_at` timestamps.
+> 2. **Thin Routes, Fat Services:** Put all business logic, conflict validation, and grade formulas in `app/services/`.
+> 3. **Parameterized Queries Only:** Use SQLAlchemy ORM; avoid raw SQL string interpolation.
+> 4. **Audit Every Mutation:** All creations, updates, role changes, and overrides on users, enrollments, attendance, or grades must call `log_audit()`.
+> 5. **Naming:** `snake_case` for Python/PostgreSQL identifiers and `PascalCase` for SQLAlchemy models.
+>
+> Generate `ARCHITECTURE.md` now with full database ERD relationships, the 5-role permission matrix, and request-flow diagrams.
+
+---
+
+## Prompt 1: Project Skeleton, Config & Least-Privilege PostgreSQL Setup
+
+> Read `ARCHITECTURE.md` first and strictly follow its directory structure, naming conventions, and Zero-Trust rules.
+>
+> Implement **Stage 1 (Foundation & Database Roles)**:
+> 1. Create the full folder structure listed in `ARCHITECTURE.md` with `__init__.py` files, `.gitignore`, `.env.example`, `requirements.txt` (including `Flask`, `Flask-SQLAlchemy`, `Flask-Migrate`, `Flask-Login`, `Flask-WTF`, `psycopg2-binary`, `pyotp`, `qrcode`, `Pillow`, `WeasyPrint`, `python-dotenv`, `gunicorn`, `pytest`), and `run.py`.
+> 2. Implement `app/extensions.py` (`db`, `migrate`, `login_manager`, `csrf`) and `app/config.py` (`DevelopmentConfig`, `TestingConfig`, `ProductionConfig`) with `SESSION_COOKIE_HTTPONLY=True`, `SESSION_COOKIE_SAMESITE='Strict'`, and `SESSION_COOKIE_SECURE=True` in production.
+> 3. Implement `app/__init__.py` using the `create_app()` factory pattern, registering custom error handlers (`403`, `404`, `500`) and base templates (`app/templates/base.html` and `app/templates/errors/`).
+> 4. Create `scripts/init_db_roles.sql` that provisions `sms_owner` (database owner for migrations) and `sms_app_user` (restricted runtime user with `CONNECT`, `SELECT`, `INSERT`, `UPDATE`, `DELETE` on tables and `USAGE, SELECT` on sequences, plus a post-migration command to revoke `UPDATE, DELETE` on `audit_logs` from `sms_app_user`).
+
+---
+
+## Prompt 2: Identity, Audit & Academic Database Models + Seed CLI
+
+> Read `ARCHITECTURE.md` first and strictly follow its schema and naming conventions.
+>
+> Implement **Stage 2 (Database Models & Seed CLI)**:
+> 1. Implement `app/models/user.py`:
+>    - `User` (inherits `UserMixin`): `id`, `user_code` (unique, e.g., `ADM-001`, `TCH-001`, `STU-2026-001`, `PAR-001`), `full_name_kh` (Unicode Khmer), `full_name_en`, `gender`, `date_of_birth`, `phone`, `email`, `password_hash`, `role` (`super_admin`, `academic_admin`, `teacher`, `student`, `parent`), `mfa_secret`, `mfa_enabled`, `must_change_password`, `failed_login_attempts`, `locked_until`, `is_active`, `deleted_at`, `created_at`. Include `set_password()` and `check_password()` methods using `werkzeug.security`.
+>    - `ParentStudent`: `id`, `parent_id` (FK -> `users.id`), `student_id` (FK -> `users.id`), `relationship_kh`, `relationship_en`, with unique constraint `(parent_id, student_id)`.
+> 2. Implement `app/models/audit.py`:
+>    - `AuditLog`: `id`, `actor_user_id` (FK -> `users.id`, nullable for failed logins), `action`, `target_table`, `target_id`, `old_data` (`JSONB`), `new_data` (`JSONB`), `ip_address`, `user_agent`, `created_at`.
+> 3. Implement `app/models/academic.py`:
+>    - `AcademicYear`: `id`, `name`, `start_date`, `end_date`, `is_current`.
+>    - `Term`: `id`, `academic_year_id` (FK), `name`, `program_type` (`k12_khmer`, `short_course`), `start_date`, `end_date`, `is_locked`.
+>    - `GradeProgram`: `id`, `code` (`G1`..`G12`, `ENG-L1`, `CHN-L1`, `COMP-1`), `name_kh`, `name_en`, `education_level` (`primary`, `lower_secondary`, `upper_secondary`, `short_course`), `stream` (`general`, `science`, `social_science`, `short_course`).
+>    - `Subject`: `id`, `code`, `name_kh`, `name_en`, `grade_program_id` (FK), `default_coefficient` (Float, default `1.0`), `max_score` (Float, default `100.0`), `is_active`.
+>    - `Classroom`: `id`, `room_code`, `building`, `capacity`, `is_active`.
+>    - `SchoolSetting`: `id`, `key` (unique), `value` (`JSONB`), `updated_by` (FK), `updated_at`.
+> 4. Implement `app/models/enrollment.py` and `app/models/operations.py`:
+>    - `ClassSection`, `Enrollment` (`active`, `transferred`, `dropped`, `completed`), `TimetableSlot`, `AttendanceRecord` (`present`, `absent`, `late`, `excused`), `Assessment` (`monthly_exam`, `semester_exam`, `quiz`, `final_project`), and `StudentScore` (`draft`, `submitted`, `overridden`).
+> 5. Export all models in `app/models/__init__.py` and create a Flask CLI command `flask seed-initial` in `run.py` (or `app/cli.py`) that creates the initial `super_admin` user, default MoEYS grading scale settings (`A: 90, B: 80, C: 70, D: 60, E: 50`), attendance warning threshold (`80`), Cambodian Grades 1–12 programs (including Grade 11–12 Science & Social Science streams), and sample Short Course programs.
+
+---
+
+## Prompt 3: Zero-Trust Security Layer (Middleware, Decorators & ABAC Policies)
+
+> Read `ARCHITECTURE.md` first and strictly follow all 5 Zero-Trust gates.
+>
+> Implement **Stage 3A (Zero-Trust Guard, Decorators & ABAC Policies)**:
+> 1. Create `app/services/audit_service.py` with `log_audit(actor_id, action, target_table, target_id, old_data=None, new_data=None)` that automatically records `request.remote_addr` and `User-Agent`, commits safely, and serializes dates/decimals cleanly for JSONB.
+> 2. Create `app/security/decorators.py`:
+>    - `@public`: marks endpoints accessible without authentication (only login, MFA verify, and password reset routes).
+>    - `@role_required(*allowed_roles)`: verifies `current_user.is_authenticated` and `current_user.role in allowed_roles`; logs unauthorized attempts to `AuditLog` and aborts `403`.
+>    - `@step_up_required(max_age_seconds=300)`: checks `session.get('step_up_verified_at')`; if expired or missing, stores `session['step_up_next'] = request.full_path` and redirects to `auth.step_up_verify`.
+> 3. Create `app/security/session_guard.py` and register it in `create_app()`:
+>    - Deny-by-default `@app.before_request`: allows static files and endpoints marked `@public`.
+>    - Rejects unauthenticated or `is_active == False` users (`session.clear()` + redirect to `auth.login`).
+>    - Enforces `must_change_password == True` -> redirect to `auth.change_password`.
+>    - Enforces `mfa_verified == True` in session for `super_admin` and `academic_admin` -> redirect to `auth.mfa_setup` (if not yet enrolled) or `auth.mfa_verify`.
+>    - Validates `User-Agent` binding (`session['bound_ua']`); if mismatched mid-session, logs `SESSION_HIJACK_DETECTED` to `AuditLog`, clears session, and redirects to login.
+>    - Enforces a 20-minute inactivity timeout (`session['last_seen']`).
+> 4. Create `app/security/policies.py` with strict object-level ownership checks:
+>    - `can_teacher_manage_slot(user, slot_id)`
+>    - `can_teacher_grade_assessment(user, assessment_id)`
+>    - `can_user_view_student(user, student_id)` (permits `super_admin`, `academic_admin`, the `student` themselves, a `parent` linked in `ParentStudent`, or a `teacher` actively teaching a `TimetableSlot` for that student's active `ClassSection`).
+
+---
+
+## Prompt 4: Authentication, TOTP MFA & Step-Up Verification Blueprint
+
+> Read `ARCHITECTURE.md` first and ensure full compatibility with `app/security/session_guard.py`.
+>
+> Implement **Stage 3B (Authentication & MFA Blueprint)**:
+> 1. Implement `app/blueprints/auth.py` and clean Tailwind/Bootstrap Jinja2 templates under `app/templates/auth/`:
+>    - `GET/POST /login` (`@public`): authenticates by `user_code` or `email`, enforces account lockout for 15 minutes after 5 failed attempts, binds `session['bound_ua']`, sets `session['last_seen']`, and logs `LOGIN_SUCCESS` / `LOGIN_FAILED`.
+>    - `GET/POST /change-password`: forced on first login when `must_change_password=True` (and available anytime from profile); enforces strong password rules (min 10 chars, upper, lower, digit) and clears `must_change_password`.
+>    - `GET/POST /mfa/setup`: generates a `pyotp` secret, renders a base64 QR code image, and verifies the user's first 6-digit TOTP code before setting `mfa_enabled=True` and `session['mfa_verified']=True`.
+>    - `GET/POST /mfa/verify` (`@public` while in pending MFA state): validates 6-digit TOTP code and sets `session['mfa_verified']=True`.
+>    - `GET/POST /step-up`: prompts logged-in user to re-enter their password (and TOTP code if `mfa_enabled`) to set `session['step_up_verified_at']` and redirect back to `session['step_up_next']`.
+>    - `POST /logout`: logs `LOGOUT`, calls `session.clear()`, and redirects to login.
+> 2. Add a post-login role router `/dashboard` that redirects each of the 5 roles to their respective home dashboard.
+
+---
+
+## Prompt 5: Super Admin Module (Users, Roles, School Rules & Audit Viewer)
+
+> Read `ARCHITECTURE.md` first and strictly follow RBAC, `@step_up_required`, soft deletes, and `log_audit()`.
+>
+> Implement **Stage 4 (`super_admin` Blueprint & Templates)**:
+> 1. Implement `app/blueprints/admin_super.py` (all routes protected by `@role_required('super_admin')`) and templates in `app/templates/admin_super/`:
+>    - **User Management (`/admin/super/users`):** List users with search by `user_code`, `full_name_kh`, `full_name_en`, and filter by `role` and `is_active`.
+>    - **Create User:** Auto-generate sequential `user_code` (`ADM-XXX`, `TCH-XXX`, `STU-YYYY-XXX`, `PAR-XXX`), generate a secure temporary password shown once on screen, set `must_change_password=True`, and log `USER_CREATED`.
+>    - **Edit User & Role Change:** Protect role changes and password resets with `@step_up_required()`. Prevent deactivating or demoting the last active `super_admin`. Log `old_data` and `new_data` via `log_audit()`.
+>    - **Global School Settings (`/admin/super/settings`):** Protected by `@step_up_required()`. Allow updating MoEYS grading thresholds (`A`–`F`), passing average (`50.0`), low-attendance warning percentage (`80.0`), and locking/unlocking completed `Term` records.
+>    - **Immutable Audit Log Viewer (`/admin/super/audit-logs`):** Paginated, read-only viewer filterable by actor, action, target table, and date range, displaying formatted JSON diffs of `old_data` and `new_data`.
+
+---
+
+## Prompt 6: Academic Structure, Class Sections, Enrollment & Parent Linking
+
+> Read `ARCHITECTURE.md` first and strictly follow soft deletes, capacity checks, and audit logging.
+>
+> Implement **Stage 5A (`academic_admin` Setup & Enrollment)**:
+> 1. Create `app/blueprints/admin_academic.py` (routes accessible to `@role_required('academic_admin', 'super_admin')`) and templates in `app/templates/admin_academic/`:
+>    - **Academic Years & Terms:** CRUD for `AcademicYear` (setting `is_current`) and `Term` (supporting `k12_khmer` semesters and `short_course` intakes; block edits if `term.is_locked=True`).
+>    - **Grade Programs, Subjects & Classrooms:** CRUD for `GradeProgram`, `Subject` (including Khmer/English names, `default_coefficient`, and `max_score`), and `Classroom` (with `capacity`).
+>    - **Class Sections (`/admin/academic/classes`):** Create classes (e.g., `ថ្នាក់ទី១២ ក / Grade 12A` or `English Level 2 - Evening`), assign `homeroom_teacher_id` (only active `teacher` users), `default_room_id`, and `max_students`.
+>    - **Student Enrollment & Mid-Term Transfers:** Enroll active `student` users into a `ClassSection`, enforcing `active_enrollments < max_students` and `< classroom.capacity`. Support transferring a student from Section A to Section B mid-term by setting old enrollment `status='transferred'`, `ended_at=now()`, and creating a new active enrollment while preserving prior scores/attendance.
+>    - **Parent–Student Linking (`/admin/academic/parent-links`):** Link one or more `student` accounts to a `parent` account with relationship labels in Khmer and English.
+
+---
+
+## Prompt 7: UTF-8 BOM CSV Bulk Importer
+
+> Read `ARCHITECTURE.md` first.
+>
+> Implement **Stage 5B (CSV Bulk Onboarding Service & UI)**:
+> 1. Implement `app/services/import_service.py` to parse uploaded CSV files using `utf-8-sig` encoding so Khmer text exported from Microsoft Excel imports cleanly without corruption.
+> 2. Support three import types:
+>    - `students` (`full_name_kh, full_name_en, gender, date_of_birth, phone, email, class_section_code`)
+>    - `teachers` (`full_name_kh, full_name_en, gender, phone, email`)
+>    - `parent_links` (`parent_name_kh, parent_name_en, parent_phone, parent_email, student_user_code, relationship_kh, relationship_en`)
+> 3. Perform two-step validation:
+>    - Step 1 (Preview): Validate every row in memory (check required Khmer/English names, valid dates, duplicate emails/codes, valid `class_section_code` and capacity) and render a preview table highlighting valid rows vs. row-level errors.
+>    - Step 2 (Commit): Save all valid records inside a single database transaction, generate temporary passwords (`must_change_password=True`), output a downloadable CSV summary of generated credentials, and log `BULK_IMPORT_EXECUTED` to `AuditLog`.
+
+---
+
+## Prompt 8: Timetable Conflict Detection Engine & Schedule Builder
+
+> Read `ARCHITECTURE.md` first.
+>
+> Implement **Stage 5C (Conflict-Free Timetable Engine & Views)**:
+> 1. Implement `app/services/schedule_service.py` with `validate_timetable_slot(term_id, class_section_id, subject_id, teacher_id, classroom_id, day_of_week, start_time, end_time, exclude_slot_id=None)`:
+>    - Reject if `term.is_locked` is `True` or `start_time >= end_time`.
+>    - Check interval overlap `(start_time < existing.end_time) AND (end_time > existing.start_time)` on the same `term_id` and `day_of_week` across three constraints:
+>      1. **Teacher Conflict:** Same `teacher_id` already teaching another class at that time.
+>      2. **Classroom Conflict:** Same `classroom_id` already occupied by another class at that time.
+>      3. **Class Section Conflict:** Same `class_section_id` already scheduled for another subject at that time.
+>    - Return descriptive conflict messages naming the conflicting class, subject, room, and time range.
+> 2. Add Timetable Builder routes and weekly grid templates in `admin_academic.py` so Academic Admins can add/edit/delete slots with instant conflict feedback, and export/print a clean class or teacher weekly timetable.
+
+---
+
+## Prompt 9: Mobile-First Attendance Tracking & Admin Override
+
+> Read `ARCHITECTURE.md` first and enforce `can_teacher_manage_slot()` from `app/security/policies.py`.
+>
+> Implement **Stage 6A (Teacher Attendance & Academic Admin Override)**:
+> 1. Create `app/blueprints/teacher.py` (`@role_required('teacher')`) and templates in `app/templates/teacher/`:
+>    - **Teacher Dashboard & Schedule:** Show weekly teaching timetable and highlight today's classes with quick "Take Attendance" buttons.
+>    - **Mobile-First Attendance Sheet (`/teacher/attendance/<slot_id>`):** Verify `can_teacher_manage_slot(current_user, slot_id)`. Display active enrolled students in the class section, defaulting unmarked students to `present` with large mobile-friendly tap buttons (`Present`, `Absent`, `Late`, `Excused`) and an optional remark field.
+>    - **48-Hour Grace Period Lock:** Allow the teacher to edit attendance for up to 48 hours after `session_date`; automatically lock it afterward.
+> 2. Add an **Attendance Override** route in `admin_academic.py` protected by `@role_required('academic_admin', 'super_admin')` and `@step_up_required()`, requiring a mandatory override reason and recording `old_data`, `new_data`, and reason in `AuditLog`.
+> 3. Add a service helper in `app/services/` that calculates each student's attendance rate (`(present + late) / total_sessions * 100`) per subject and overall, flagging students below the configured warning threshold (`80%`).
+
+---
+
+## Prompt 10: Cambodian Coefficient Grading Engine & Teacher Gradebook
+
+> Read `ARCHITECTURE.md` first and enforce `can_teacher_grade_assessment()`.
+>
+> Implement **Stage 6B (Assessments, Gradebook & MoEYS Calculation Engine)**:
+> 1. Implement `app/services/grading_service.py`:
+>    - **Khmer K–12 Calculation:** For each student in a `ClassSection` and `Term`, compute each subject's score from its weighted assessments (`monthly_exam`, `semester_exam`, `quiz`), multiply each subject score by `subject.default_coefficient`, sum the weighted scores, and divide by the sum of subject coefficients to get the student's **Term Average**.
+>    - **Class Ranking & Letter Grade:** Compute class rank (`1, 2, 3...`, handling ties properly with dense/competition ranking), assign MoEYS letter grades (`A`–`F`) from `SchoolSetting`, and determine `Passed` vs. `Failed` status.
+>    - **Short Course Calculation:** Compute weighted percentage score and `Passed` / `Failed` status.
+> 2. Add Assessment Management & Teacher Gradebook routes in `teacher.py` and `admin_academic.py`:
+>    - Allow configuring assessments per class-subject (validating total assessment weights equal `100%`).
+>    - Build a clean Gradebook entry table for Teachers (verified via `can_teacher_grade_assessment()`) validating `0 <= score <= assessment.max_score`, supporting `Save Draft` and `Submit Final Grades` (which locks student scores).
+>    - Allow `academic_admin` to override submitted scores using `@step_up_required()`, requiring a reason and logging `GRADE_OVERRIDE` to `AuditLog`.
+
+---
+
+## Prompt 11: Khmer/English PDF Report Card Generator (`WeasyPrint`)
+
+> Read `ARCHITECTURE.md` first.
+>
+> Implement **Stage 6C (Official PDF Report Cards / Transcripts)**:
+> 1. Ensure `Noto Sans Khmer` (`NotoSansKhmer-Regular.ttf` and `NotoSansKhmer-Bold.ttf`) is loaded via `@font-face` in `app/templates/pdf/` so Khmer vowels, subscripts (ជើងអក្សរ), and numbers render accurately in PDF output.
+> 2. Implement `app/services/pdf_service.py` using `WeasyPrint` with two templates:
+>    - `app/templates/pdf/report_card_k12.html`: Official Cambodian K–12 Report Card (`សៀវភៅតាមដានការសិក្សា`) displaying school header, academic year, semester/term, student Khmer & English name, student ID, grade/class section, subject-by-subject scores, coefficients, weighted scores, total average, class rank, MoEYS grade (`A`–`F`), attendance summary (`Present`, `Absent`, `Late`, `Excused`, `%`), homeroom teacher remarks, and signature blocks.
+>    - `app/templates/pdf/report_card_short.html`: Official Short Course Certificate/Transcript displaying course name, intake term, assessment breakdown, final percentage, grade, and completion status.
+> 3. Add PDF download endpoints in `admin_academic.py` (single student + bulk class ZIP/merged PDF) and `portal.py` (gated by `can_user_view_student()` and logging `REPORT_CARD_DOWNLOADED` to `AuditLog`).
+
+---
+
+## Prompt 12: Unified Student & Parent Portal (With Multi-Child Switcher)
+
+> Read `ARCHITECTURE.md` first and enforce `can_user_view_student()` on every single route.
+>
+> Implement **Stage 7 (`portal` Blueprint & Responsive Templates)**:
+> 1. Implement `app/blueprints/portal.py` (`@role_required('student', 'parent')`) and mobile-responsive templates in `app/templates/portal/`:
+>    - Resolve `target_student_id`: if `current_user.role == 'student'`, force `target_student_id = current_user.id`; if `current_user.role == 'parent'`, load linked children from `ParentStudent`, accept `?student_id=...` (defaulting to the first child), and verify `can_user_view_student(current_user, target_student_id)` (aborting `403` on any unauthorized ID).
+>    - Render a clean top **Child Switcher** dropdown when `current_user.role == 'parent'`.
+>    - Build four views:
+>      1. **Overview Dashboard:** Student profile card, active class section, homeroom teacher, current attendance rate (with a red warning banner if below `80%`), and latest exam average.
+>      2. **Weekly Timetable:** Clean mobile-friendly schedule showing days, times, subjects (Khmer + English), teachers, and rooms.
+>      3. **Attendance History:** Subject-by-subject summary plus filterable log of `Absent`, `Late`, and `Excused` dates with teacher remarks.
+>      4. **Grades & Report Cards:** Published assessment scores, subject averages, class rank, and button to download the official PDF report card.
+
+---
+
+## Prompt 13: Automated Unit, Integration & Zero-Trust Penetration Tests
+
+> Read `ARCHITECTURE.md` first.
+>
+> Implement **Stage 8A (`pytest` Verification Suite)**:
+> 1. Create `tests/conftest.py` configuring an isolated test PostgreSQL database (or transactional fixture rollback), test client, and helper factories for all 5 roles (`super_admin`, `academic_admin`, `teacher`, `student`, `parent`).
+> 2. Write `tests/test_schedule_conflicts.py` testing:
+>    - Overlapping teacher schedules, overlapping room schedules, and overlapping class section schedules (must fail).
+>    - Adjacent back-to-back slots (`08:00–09:00` followed by `09:00–10:00`) and different days (must succeed).
+> 3. Write `tests/test_grading.py` testing:
+>    - Cambodian K–12 coefficient-weighted average calculation, tie-aware class ranking, and MoEYS letter grades (`A`–`F`).
+>    - Short-course percentage calculation and pass/fail boundary.
+> 4. Write `tests/test_auth_zerotrust.py` and `tests/test_idor_policies.py` testing:
+>    - Unauthenticated access to protected routes redirects to login (deny-by-default).
+>    - Admin login without `mfa_verified` cannot access `/admin/...` routes.
+>    - Session `User-Agent` change mid-session invalidates the session immediately.
+>    - High-risk actions without recent step-up verification redirect to `/step-up`.
+>    - **IDOR Tests:** Teacher A attempting to view/grade Teacher B's class returns `403`; Parent 1 attempting to view/download unlinked Student 2's grades or PDF report card returns `403`; Student 1 attempting to view Student 2's profile returns `403`.
+>    - Verify `AuditLog` entries are created for logins, overrides, and unauthorized `403` attempts.
+
+---
+
+## Prompt 14: Production Docker, Nginx Reverse Proxy & Automated Backups
+
+> Read `ARCHITECTURE.md` first and ensure strict production security hardening.
+>
+> Implement **Stage 8B (Production Deployment & Backup Pipeline)**:
+> 1. Create a multi-stage `Dockerfile`:
+>    - Install system dependencies for `WeasyPrint` (`libpango`, `libharfbuzz`, `libpangocairo`, `fonts-noto-core`) and `psycopg2`.
+>    - Create and switch to a non-root user (`appuser`) before running `gunicorn` (`--workers 4 --bind 0.0.0.0:8000 "run:app"`).
+> 2. Create `nginx/default.conf`:
+>    - Reverse proxy HTTP/HTTPS traffic to `web:8000`, enforce `client_max_body_size 10M`, and add security headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy`).
+> 3. Create `docker-compose.yml`:
+>    - Services: `nginx` (ports `80:80`, `443:443`), `web` (connects to PostgreSQL using `sms_app_user` credentials from `.env`), and `db` (`postgres:18-alpine` attached ONLY to an internal Docker network `backend_net` with zero host port mapping so PostgreSQL is unreachable from the internet).
+> 4. Create `scripts/backup_db.sh`:
+>    - Runs `pg_dump` compressed with `gzip` (`school_db_YYYY-MM-DD_HHMM.sql.gz`), retains the last 30 days of backups, and includes comments showing how to schedule it daily via `crontab` and restore from backup.
+> 5. Update `README.md` with step-by-step local setup, database migration, test execution, and production deployment instructions.

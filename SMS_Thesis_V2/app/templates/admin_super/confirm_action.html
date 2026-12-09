@@ -1,0 +1,10 @@
+{% extends 'admin_super/layout.html' %}{% from 'admin_super/_forms.html' import check %}
+{% block page_title %}Confirm account action{% endblock %}
+{% block admin_content %}
+<section class="panel form-panel"><p class="eyebrow">FINAL REVIEW</p><h2 class="h3">Confirm {{ proposal.kind.replace('_', ' ') }}</h2>
+{% if target %}<p>Account: <strong>{{ target.user_code }}</strong></p>{% endif %}
+{% if proposal.kind == 'create_user' %}<dl><dt>Role</dt><dd>{{ proposal.payload.role.replace('_', ' ').title() }}</dd><dt>Account email</dt><dd>{{ proposal.payload.login_email or 'Sign in by generated user code' }}</dd></dl><p>The new account must change its temporary password at first sign-in.</p>
+{% elif proposal.kind == 'update_user' %}<dl><dt>Role</dt><dd>{{ target.role.replace('_', ' ').title() }} → {{ proposal.payload.role.replace('_', ' ').title() }}</dd><dt>Status</dt><dd>{{ 'Active' if target.is_active else 'Inactive' }} → {{ 'Active' if proposal.payload.is_active else 'Inactive' }}</dd><dt>Reason</dt><dd>{{ reasons[proposal.payload.reason] }}</dd></dl><p>Existing sessions and outstanding temporary credentials will be revoked.</p>
+{% else %}<p>The old password and sessions will stop working. You will receive one temporary password to deliver privately to the verified account holder. Existing MFA stays enabled.</p>{% endif %}
+<form method="post">{{ form.hidden_tag() }}{{ check(form.confirmed) }}{{ form.submit(class='btn btn-primary') }} <a class="btn btn-link" href="{{ url_for('admin_super.users') }}">Cancel</a></form></section>
+{% endblock %}

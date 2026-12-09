@@ -1,0 +1,9 @@
+{% extends 'auth/layout.html' %}
+{% block title %}{{ title }} · SMS{% endblock %}
+{% block auth_content %}
+<h1 id="auth-heading" class="h2">{{ title }}</h1>
+<p class="text-secondary">Signed in as <strong>{{ g.sms_identity.user.user_code }}</strong>.</p>
+<div class="alert alert-light border">Your account is ready. School workspace features will appear here as they become available.</div>
+<a class="btn btn-outline-primary" href="{{ url_for('auth.change_password') }}">Change password</a>
+{% if current_user.role in ('student', 'parent') %}<p><a href="{{ url_for('portal.reports') }}">Published reports / របាយការណ៍លទ្ធផលសិក្សា</a></p>{% endif %}
+{% endblock %}

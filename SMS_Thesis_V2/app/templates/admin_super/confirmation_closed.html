@@ -1,0 +1,2 @@
+{% extends 'admin_super/layout.html' %}
+{% block admin_content %}<section class="panel"><h2 class="h3">{{ 'Action already completed' if executed else 'Confirmation expired' }}</h2><p>{{ 'This action cannot be repeated.' if executed else 'Review the account again to start a new action.' }}</p><a class="btn btn-primary" href="{{ url_for('admin_super.users') }}">Return to users</a></section>{% endblock %}

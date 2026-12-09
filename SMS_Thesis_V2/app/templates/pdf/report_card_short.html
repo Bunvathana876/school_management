@@ -1,0 +1,8 @@
+<!doctype html><html lang="km"><head><meta charset="utf-8"><title>Sample short-course transcript</title>{% include 'pdf/_style_v1.html' %}</head><body><div class="report-footer">SAMPLE / ឯកសារគំរូ · Short-course layout</div>
+<header class="center"><p class="school">{{ school.name_kh }}</p><p>{{ school.name_en }}</p><h1>លទ្ធផលសិក្សាវគ្គខ្លី</h1><p>Short Course Transcript / Certificate Layout</p></header>
+<div class="sample"><strong>ឯកសារគំរូ · SAMPLE — NOT A CERTIFICATE</strong><br>Demonstration layout only. Completion and issue details require school approval.</div>
+<table class="identity"><tr><td>សិស្ស / Student<br>{{ student.name_kh }}<br>{{ student.name_en }} · {{ student.code }}</td><td>វគ្គសិក្សា / Course<br>{{ course.name_kh }}<br>{{ course.name_en }} · Intake: {{ course.term }}</td></tr></table>
+<table><thead><tr><th>ការវាយតម្លៃ / Assessment</th><th>ពិន្ទុ / Score</th><th>អតិបរមា / Maximum</th><th>ទម្ងន់ / Weight %</th></tr></thead><tbody>{% for mark in marks %}<tr><td>{{ mark.name }}</td><td class="numeric">{{ number(mark.score) }}</td><td class="numeric">{{ number(mark.maximum) }}</td><td class="numeric">{{ number(mark.weight) }}</td></tr>{% endfor %}</tbody></table>
+<div class="summary">Final percentage: <strong>{{ number(final_percentage) }}%</strong><br>Grade: {{ grade }} · Completion: {{ completion }}</div><p>No K–12 rank or letter policy is inferred for a short course.</p>
+<table class="signatures"><tr><td>គ្រូ / Instructor<div class="line"></div>Signature &amp; date</td><td>តំណាងសាលា / School representative<div class="line"></div>Signature &amp; date</td></tr></table>
+</body></html>

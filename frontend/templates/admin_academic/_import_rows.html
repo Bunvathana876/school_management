@@ -1,0 +1,32 @@
+<p class="small text-secondary">Scroll horizontally to inspect all columns. Row numbers include the CSV header; every row must pass validation before commit.</p>
+<div class="table-responsive import-preview" tabindex="0" role="region" aria-label="CSV row validation; scroll horizontally to view all columns">
+  <table class="table">
+    <caption class="visually-hidden">CSV validation results</caption>
+    <thead>
+      <tr>
+        <th scope="col">Row / validation</th>
+        {% for header in headers %}<th scope="col">{{ header.replace('_', ' ') }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr class="{{ 'table-danger' if row.errors else 'table-success' }}">
+        <th scope="row">
+          <span class="mono">#{{ row.number }}</span>
+          <span class="badge {{ 'text-bg-danger' if row.errors else 'text-bg-success' }}">
+            {{ 'Needs correction' if row.errors else 'Valid at preview' }}
+          </span>
+          {% if row.errors %}
+          <ul class="import-errors">
+            {% for message in row.errors %}<li>{{ message }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </th>
+        {% for header in headers %}
+        <td{% if header.endswith('_kh') %} lang="km"{% endif %}>{{ row.data.get(header, '') or '—' }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

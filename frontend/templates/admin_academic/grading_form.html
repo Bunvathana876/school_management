@@ -1,0 +1,28 @@
+{% extends 'admin_academic/layout.html' %}
+{% block academic_content %}
+<section class="panel form-panel">
+  <h2 class="h3">{{ title }}</h2>
+  <p class="text-secondary">{{ help_text }}</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {% for field in form if field.type not in ['CSRFTokenField', 'HiddenField'] and field.widget.input_type != 'hidden' %}
+      {% if field.type == 'BooleanField' %}
+      <div class="form-check">
+        {{ field(class_='form-check-input grading-check') }}
+        {{ field.label(class_='form-check-label') }}
+      </div>
+      {% else %}
+      <div class="form-group">
+        {{ field.label(class_='form-label') }}
+        {{ field(class_='form-select grading-select' if field.type == 'SelectField' else 'form-control') }}
+        {% for error in field.errors %}<p class="text-danger mb-0">{{ error }}</p>{% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+    <div class="action-row mt-3">
+      <button class="btn btn-primary" type="submit">{{ button or 'Save draft configuration' }}</button>
+      <a class="btn btn-link" href="{{ url_for('admin_academic.grading_home') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

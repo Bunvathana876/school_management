@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!requirements.txt
+!run.py
+!app/
+!app/**
+!migrations/
+!migrations/**
+**/__pycache__/
+**/*.py[cod]
+**/.DS_Store
+**/.env*
+**/*.pem
+**/*.key
+**/.pgpass
+**/*mfa*keys*.json

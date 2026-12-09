@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Weekly timetable · {{ result.title }}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/schedule.css') }}">
+{% endblock %}
+{% block content %}
+<div class="print-controls">
+  <button class="btn btn-primary" type="button" data-print>{{ icon('printer', 'icon-sm') }} Print / Save PDF</button>
+  <a class="btn btn-secondary" href="{{ url_for('admin_academic.timetable', scope=result.scope, ref_id=result.ref_id, week=result.week.isoformat()) }}">Back to timetable</a>
+  <span class="small text-secondary">Recommended: A4 landscape orientation.</span>
+</div>
+<h1 class="h2 mb-1" lang="km">{{ result.title }}</h1>
+<p class="small text-secondary tabular mb-3">Weekly timetable · week of {{ result.week }} · Phnom Penh local time</p>
+{% set printing = true %}
+{% include 'admin_academic/_weekly_grid.html' %}
+<p class="small text-secondary mt-3 mb-0">Recurring lessons only. Confirm holidays and one-off cancellations separately.</p>
+<script src="{{ url_for('static', filename='js/schedule.js') }}" defer></script>
+{% endblock %}

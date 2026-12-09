@@ -1,0 +1,36 @@
+{% extends 'admin_academic/layout.html' %}
+{% from '_icons.html' import icon %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <h2 class="h3">Published sample reports</h2>
+    <p class="text-secondary mb-0">Downloads render immutable published snapshots. Class ZIP archives include at most 30 reports.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('admin_academic.publications') }}">Publication workflow</a>
+</div>
+
+{% set seen = namespace(classes=[]) %}
+{% for row, context in rows %}
+<article class="panel directory-item mb-2">
+  <div>
+    <h3 class="h4 mb-1"><span class="mono">{{ row.identity_snapshot.student_code }}</span> · <span lang="km">{{ row.identity_snapshot.name_kh }}</span></h3>
+    <p class="small text-secondary mb-0">
+      {{ row.identity_snapshot.name_en }} · {{ context.year }} · {{ context.term }} · <span lang="km">{{ row.identity_snapshot.section_kh }}</span>
+    </p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-primary btn-sm" href="{{ url_for('admin_academic.download_report', result_id=row.id) }}">
+      {{ icon('download', 'icon-sm') }} Download PDF
+    </a>
+    {% if row.cohort_section_id not in seen.classes %}
+      {% set seen.classes = seen.classes + [row.cohort_section_id] %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.download_class_reports', section_id=row.cohort_section_id) }}">
+        Download class ZIP
+      </a>
+    {% endif %}
+  </div>
+</article>
+{% else %}
+<section class="empty-state">No published reports are available.</section>
+{% endfor %}
+{% endblock %}

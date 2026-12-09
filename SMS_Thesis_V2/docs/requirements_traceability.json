@@ -1,0 +1,968 @@
+[
+  {
+    "id": "FR-01",
+    "sprint": 2,
+    "priority": "P0",
+    "actor": "Super admin",
+    "requirement": "Provision or disable login accounts independently of school profiles; create unique login identifiers and securely deliver one-time activation credentials.",
+    "acceptance": "New account has an allowed role and unique login; inactive account cannot authenticate; student profile can exist without an account; no credentials in audit/export; last active super admin protected.",
+    "dependencies": [
+      "G0"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-01",
+    "status": "in_progress",
+    "implementation_notes": "Stage 4 provisions independent accounts with sequential codes, optional normalized account email, expiring one-use temporary password, role/profile compatibility and last-admin protection. Credential shown only in the no-store confirmation POST; actual school verification/private delivery policy remains pending review.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_3B_AUTHENTICATION.md",
+      "docs/STAGE_4_SUPER_ADMIN.md",
+      "tests/test_admin_super.py",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-02",
+    "sprint": 2,
+    "priority": "P0",
+    "actor": "All roles",
+    "requirement": "Authenticate and sign out using a password and appropriate role; force first-login password replacement.",
+    "acceptance": "Valid credentials start pending authentication; invalid credentials give generic response with throttling; first-login change is required; logout invalidates server-side session; session ID rotates.",
+    "dependencies": [
+      "FR-01"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-02",
+    "status": "in_progress",
+    "implementation_notes": "Stage 3B login/change/logout retained. Stage 4 atomically consumes temporary activation/reset credentials once before forced change, tests exact expiry/concurrency and preserves account lockout and MFA phases. Awaiting review gate.",
+    "evidence": [
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_3B_AUTHENTICATION.md",
+      "docs/STAGE_4_SUPER_ADMIN.md",
+      "tests/test_admin_super.py",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-03",
+    "sprint": 2,
+    "priority": "P0",
+    "actor": "Administrators",
+    "requirement": "Enroll and verify TOTP MFA and reauthenticate for sensitive actions.",
+    "acceptance": "Admin cannot reach protected resources without MFA; enrollment verifies first TOTP; recovery is controlled; step-up expires after five minutes; pending action is reconfirmed and reauthorized.",
+    "dependencies": [
+      "FR-02"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-03",
+    "status": "in_progress",
+    "implementation_notes": "Encrypted TOTP and action-bound step-up now protect explicit execution of immutable actor-owned account proposals. Exact proposal, stale state, expiry and replay checks tested. Lost-authenticator recovery and full G1 remain pending. Stage 5A retains this boundary for academic routes, dated mutations and exact guardian authority confirmation. Stage 5C retains the full admin MFA/session gates for every timetable/assignment route; no new public or pending-phase access. Stage 6A binds fresh password/TOTP confirmation to the exact immutable attendance amendment; creator/auth-version/expiry and stale source rechecked. Stage 6B policy freeze binds policy ID/version to fresh confirmation; score overrides bind immutable typed creator-owned proposal IDs. Stage 6C exact publication confirmation binds creator/auth version and immutable proposal ID to fresh proof; source/expiry checks repeat on execution.",
+    "evidence": [
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_3B_AUTHENTICATION.md",
+      "docs/STAGE_4_SUPER_ADMIN.md",
+      "tests/test_admin_super.py",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py",
+      "docs/STAGE_5B_CSV_IMPORT.md",
+      "tests/test_csv_import.py",
+      "docs/STAGE_5C_TIMETABLE.md",
+      "tests/test_schedule_conflicts.py",
+      "docs/STAGE_6A_ATTENDANCE.md",
+      "tests/test_attendance_workflow.py",
+      "docs/evidence/stage6a/test-results.txt",
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt",
+      "docs/STAGE_6C_REPORTS.md",
+      "tests/test_publication_revisions.py",
+      "tests/test_reports_localization.py",
+      "docs/evidence/stage6c/test-results.txt",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-04",
+    "sprint": 2,
+    "priority": "P0",
+    "actor": "All roles",
+    "requirement": "Access only permitted pages, records and operations based on active role, relationship and resource state.",
+    "acceptance": "Default deny on an undeclared endpoint; a teacher from another section, unrelated parent and other student cannot view or mutate target data; all downloads apply same policy; CSRF failure blocks unsafe methods.",
+    "dependencies": [
+      "FR-02"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-04",
+    "status": "in_progress",
+    "implementation_notes": "All Stage 4 routes require super-admin plus full server phase; account mutation rechecks role, object, proof and state. Names project only linked identity metadata; academic settings/terms remain denied. No academic route enabled. Stage 5A retains this boundary for academic routes, dated mutations and exact guardian authority confirmation. Stage 5C denies super admins/other roles and validates slot/class/teacher scope in authorized service transactions, including print/CSV. Stage 6A enforces teacher slot ABAC and own-subject summary queries, academic-admin-only correction, CSRF, fresh transaction reauthorization and foreign-role/object tests. Stage 6B reauthorizes teacher gradebook/assessment/student/enrollment/version scope inside transactions; admin-only policy/review/preview and typed correction isolation verified. Stage 6C reports scope current snapshots to academic admin, self or verified unrevoked guardian; every object and session rechecked after rendering. Teachers/super admins and draft snapshots are denied.",
+    "evidence": [
+      "docs/STAGE_1_FOUNDATION.md",
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_3B_AUTHENTICATION.md",
+      "docs/STAGE_4_SUPER_ADMIN.md",
+      "tests/test_admin_super.py",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py",
+      "docs/STAGE_5B_CSV_IMPORT.md",
+      "tests/test_csv_import.py",
+      "docs/STAGE_5C_TIMETABLE.md",
+      "tests/test_schedule_conflicts.py",
+      "docs/STAGE_6A_ATTENDANCE.md",
+      "tests/test_attendance_workflow.py",
+      "docs/evidence/stage6a/test-results.txt",
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt",
+      "docs/STAGE_6C_REPORTS.md",
+      "tests/test_publication_revisions.py",
+      "tests/test_reports_localization.py",
+      "docs/evidence/stage6c/test-results.txt",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-05",
+    "sprint": 2,
+    "priority": "P0",
+    "actor": "Super admin",
+    "requirement": "Review redacted and append-only audit records for domain changes and security events.",
+    "acceptance": "Authorized mutation and audit entry commit together or roll back; audit viewer is paginated and read-only; runtime role cannot update/delete audit; passwords, raw tokens and MFA secrets are excluded.",
+    "dependencies": [
+      "FR-04"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-05",
+    "status": "in_progress",
+    "implementation_notes": "Stage 4 adds paginated read-only audit filters and escaped before/after JSON with read-time identity allowlists, legacy-reason and academic redaction. Account/credential/audit rollback and actual runtime append-only grants tested; future domain coverage remains pending. Stage 5A retains this boundary for academic routes, dated mutations and exact guardian authority confirmation. Stage 5C assignment/slot mutations and allowlisted audits commit atomically; required read/export audits fail closed, with clean local-time serialization. Stage 6A writes attendance/amendment and redacted audits atomically; audit failure rollback, immutable originals/amendments, required read audit and runtime guards tested. Stage 6B score mutations, review/freeze and immutable amendments share domain/audit transactions; GRADE_OVERRIDE, rollback, original retention and runtime immutability verified. Stage 6C stage/publish/audit commit atomically; report release waits for per-object audit commit. PostgreSQL immutable grants/triggers and redacted metadata audit were tested.",
+    "evidence": [
+      "docs/STAGE_1_FOUNDATION.md",
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_3B_AUTHENTICATION.md",
+      "docs/STAGE_4_SUPER_ADMIN.md",
+      "tests/test_admin_super.py",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py",
+      "docs/STAGE_5B_CSV_IMPORT.md",
+      "tests/test_csv_import.py",
+      "docs/STAGE_5C_TIMETABLE.md",
+      "tests/test_schedule_conflicts.py",
+      "docs/STAGE_6A_ATTENDANCE.md",
+      "tests/test_attendance_workflow.py",
+      "docs/evidence/stage6a/test-results.txt",
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt",
+      "docs/STAGE_6C_REPORTS.md",
+      "tests/test_publication_revisions.py",
+      "tests/test_reports_localization.py",
+      "docs/evidence/stage6c/test-results.txt",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-06",
+    "sprint": 2,
+    "priority": "P0",
+    "actor": "Super admin",
+    "requirement": "Reset a forgotten password and revoke existing sessions under controlled administration.",
+    "acceptance": "Identity is verified by school procedure; temporary credential expires and is single-use; old session is invalidated; role change/deactivation revokes sessions; reason is recorded without the credential.",
+    "dependencies": [
+      "FR-01",
+      "FR-02",
+      "FR-05"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-06",
+    "status": "in_progress",
+    "implementation_notes": "Stage 4 controlled reset requires identity attestation, fresh password/TOTP and exact confirmation; issues one-use 24-hour password, forces change, revokes sessions/prior temporary credentials and preserves MFA. Role/status changes revoke access. School identity-recovery policy and lost-authenticator recovery remain pending.",
+    "evidence": [
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_4_SUPER_ADMIN.md",
+      "tests/test_admin_super.py"
+    ]
+  },
+  {
+    "id": "FR-07",
+    "sprint": 3,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Create academic years and K–12 terms with valid date ranges and statuses.",
+    "acceptance": "Start ≤ end; term is within year; overlap of K–12 semesters is rejected; only one year is marked current; locked/archived records cannot be silently edited.",
+    "dependencies": [
+      "FR-04",
+      "FR-05"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-07",
+    "status": "in_progress",
+    "implementation_notes": "Stage 5A adds year/term forms, atomic current-year selection, contained dates and K12 non-overlap, with existing immutable calendar boundaries and no locked-term override. Short-course entries are calendars only. School calendar approval and review gate remain pending.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py"
+    ]
+  },
+  {
+    "id": "FR-08",
+    "sprint": 3,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Manage grade levels, curriculum tracks and grade-specific subject offerings.",
+    "acceptance": "Grade/stream codes and subject codes are unique; curriculum offerings reference valid grade and subject; historical offerings are preserved; published configurations cannot be edited retroactively.",
+    "dependencies": [
+      "FR-07"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-08",
+    "status": "in_progress",
+    "implementation_notes": "Stage 5A adds GradeLevel/Curriculum/Subject forms and offering creation before curriculum use. Referenced versions and codes are preserved; soft archival checks dependencies. Global coefficients/maxima are excluded under the approved architecture; grading-policy UI remains later work.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py"
+    ]
+  },
+  {
+    "id": "FR-09",
+    "sprint": 3,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Manage classrooms and sections for each term with capacity, grade, curriculum and homeroom teacher.",
+    "acceptance": "Section code unique within term; valid teacher/room; capacity positive; effective capacity uses lower room and section limits; no hard deletion of referenced records.",
+    "dependencies": [
+      "FR-07",
+      "FR-08"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-09",
+    "status": "in_progress",
+    "implementation_notes": "Stage 5A creates/edits rooms and bilingual K12 sections, checks active effective curriculum, room/class capacity and homeroom eligibility, preserves historical capacity and blocks archival with active placements/assignments. PostgreSQL and request tests plus browser evidence recorded.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py"
+    ]
+  },
+  {
+    "id": "FR-10",
+    "sprint": 3,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Register and maintain student profiles and stable student codes independently from login credentials.",
+    "acceptance": "Duplicate code rejected; Khmer name is stored losslessly; English name is optional unless school requires it; minimum necessary fields validated; student status history retained.",
+    "dependencies": [
+      "FR-04",
+      "FR-05"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-10",
+    "status": "in_progress",
+    "implementation_notes": "Stage 5A adds minimal independent student-profile registration with stable school code, Khmer/optional English names and optional compatible account. Full profile editing and lifecycle remain pending; no credential creation or demographic/contact expansion.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py",
+      "docs/STAGE_5B_CSV_IMPORT.md",
+      "tests/test_csv_import.py"
+    ]
+  },
+  {
+    "id": "FR-11",
+    "sprint": 3,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Maintain teacher and guardian profiles and verify guardian relationships.",
+    "acceptance": "Role/profile links are compatible; a guardian may have multiple students and vice versa; duplicate active link rejected; revoked link immediately removes portal access; verification is recorded.",
+    "dependencies": [
+      "FR-01",
+      "FR-10"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-11",
+    "status": "in_progress",
+    "implementation_notes": "Stage 5A adds minimal teacher/guardian registration and pending guardian links with school verification reference. Grant/revoke/cancel uses fresh password/TOTP, exact link/version/operation confirmation and atomic audit; parent access revokes on next ABAC check. Actual school verification procedure and full profile maintenance remain pending.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py",
+      "docs/STAGE_5B_CSV_IMPORT.md",
+      "tests/test_csv_import.py"
+    ]
+  },
+  {
+    "id": "FR-12",
+    "sprint": 3,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Enroll students into appropriate sections without overbooking or duplicate overlapping K–12 placements.",
+    "acceptance": "Eligibility and curriculum match; capacity and date overlap validated inside transaction; simultaneous last-seat requests cannot both succeed; historical enrollments retained.",
+    "dependencies": [
+      "FR-09",
+      "FR-10"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-12",
+    "status": "in_progress",
+    "implementation_notes": "Stage 5A enrolls active student profiles independently of login activation, checks all intersecting historical/future intervals and both class/room capacity, and rejects overlapping K12 placements. Two-request last-seat race admits one; actual PostgreSQL tests passed.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py",
+      "docs/STAGE_5B_CSV_IMPORT.md",
+      "tests/test_csv_import.py"
+    ]
+  },
+  {
+    "id": "FR-13",
+    "sprint": 3,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Transfer, withdraw or complete enrollment while preserving attendance, score and history.",
+    "acceptance": "Transfer atomically ends old segment and starts new at effective date; same curriculum only in MVP; invalid effective date fails; source history remains queryable; withdrawal requires reason.",
+    "dependencies": [
+      "FR-12"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-13",
+    "status": "in_progress",
+    "implementation_notes": "Stage 5A same-term/same-curriculum transfer closes the old segment at business date D and creates the new segment at D atomically with audit, preserving scores/attendance. Full destinations and historical eligibility conflicts roll back. Withdrawal, completion and cross-stream reconciliation UI remain pending.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py"
+    ]
+  },
+  {
+    "id": "FR-14",
+    "sprint": 3,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Assign teachers to section-subjects with effective dates and assignment status.",
+    "acceptance": "Only active teacher and matching curriculum subject; effective dates within term; overlapping primary assignments for a section-subject rejected; historical assignment persists.",
+    "dependencies": [
+      "FR-08",
+      "FR-09",
+      "FR-11"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-14",
+    "status": "in_progress",
+    "implementation_notes": "Stage 2 teaching assignments enforce section/curriculum/term-date matching and primary-assignment nonoverlap. Stage 5C implements explicit future assignment creation/listing, eligible teacher/profile/account and curriculum checks, primary overlap rejection and audit. Broader ending/reassignment lifecycle and school acceptance remain pending.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_5C_TIMETABLE.md",
+      "tests/test_schedule_conflicts.py"
+    ]
+  },
+  {
+    "id": "FR-15",
+    "sprint": 5,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Review annual progression and create next-year enrollment for promoted or repeating students.",
+    "acceptance": "Only authorized review of complete approved annual evidence; explicit promotion/repeat/graduation/withdrawal decision; no silent automatic advancement; rerun cannot duplicate next enrollment.",
+    "dependencies": [
+      "FR-13",
+      "FR-27",
+      "FR-07"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-15",
+    "status": "not_started"
+  },
+  {
+    "id": "FR-16",
+    "sprint": 4,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Manage school calendar including school-wide holidays, exam events and class cancellations.",
+    "acceptance": "Date and affected scope are explicit; cancelled sessions are not counted; change to already finalized attendance requires audited correction; events appear on applicable schedules.",
+    "dependencies": [
+      "FR-07",
+      "FR-09"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-16",
+    "status": "not_started"
+  },
+  {
+    "id": "FR-17",
+    "sprint": 4,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Create, edit and view recurring weekly timetable slots, with teacher, room and section conflict detection.",
+    "acceptance": "Valid time/date/weekday and assignment; overlaps across terms on dates where both slots actually occur rejected; adjacent intervals accepted; concurrent conflict test passes.",
+    "dependencies": [
+      "FR-09",
+      "FR-14",
+      "FR-16"
+    ],
+    "estimate_points": 8,
+    "test_id": "AT-17",
+    "status": "in_progress",
+    "implementation_notes": "Stage 2 timetable model and PostgreSQL recurrence/resource collision checks including concurrency verified. Stage 5C implements global actual-weekday teacher/room/class conflict checks, advisory live feedback, atomic versioned future changes/ending and audited academic-admin weekly class/teacher print/CSV views. PostgreSQL concurrent writes, historical attendance and migration tests plus synthetic browser evidence passed. Calendar integration and human acceptance remain pending.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_5C_TIMETABLE.md",
+      "tests/test_schedule_conflicts.py",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-18",
+    "sprint": 4,
+    "priority": "P0",
+    "actor": "Teacher",
+    "requirement": "View own current teaching assignments, weekly timetable and dated class sessions.",
+    "acceptance": "Only assigned slots appear; today uses school time zone; holidays and cancellations labeled; own schedule not other teacher's private data.",
+    "dependencies": [
+      "FR-17",
+      "FR-04"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-18",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6A own-teacher weekly/today dashboard and dated attendance links implemented. Actual occurrence scope and other-teacher denial verified. Holiday/calendar integration and human acceptance pending.",
+    "evidence": [
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_6A_ATTENDANCE.md",
+      "tests/test_attendance_workflow.py",
+      "docs/evidence/stage6a/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-19",
+    "sprint": 4,
+    "priority": "P0",
+    "actor": "Teacher",
+    "requirement": "Open actual attendance session and save attendance for eligible enrolled students.",
+    "acceptance": "Session unique by slot/date; roster determined by effective enrollment date; unmarked is not present; explicit mark-all-present action is reviewable; duplicate record rejected.",
+    "dependencies": [
+      "FR-12",
+      "FR-16",
+      "FR-17"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-19",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6A explicit held confirmation opens unique dated unmarked roster, with reviewable Mark all present, bounded draft writes and roster refresh. Dated transfer/profile history and concurrent opens verified. Calendar workflow and school acceptance pending.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_6A_ATTENDANCE.md",
+      "tests/test_attendance_workflow.py",
+      "docs/evidence/stage6a/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-20",
+    "sprint": 4,
+    "priority": "P0",
+    "actor": "Teacher",
+    "requirement": "Submit completed attendance and edit only within approved edit window.",
+    "acceptance": "Draft missing marks not counted as absent; submission requires complete marks; finalized/expired session rejects normal edit; future, cancelled and out-of-assignment dates rejected.",
+    "dependencies": [
+      "FR-19"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-20",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6A complete reviewed submission and own-teacher corrections strictly before frozen-policy scheduled-end deadline implemented. Expiry dynamically locks; draft/cancelled excluded. Existing compatible frozen policy required; setup/freezing and expired incomplete-draft recovery deferred.",
+    "evidence": [
+      "docs/STAGE_6A_ATTENDANCE.md",
+      "tests/test_attendance_workflow.py",
+      "docs/evidence/stage6a/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-21",
+    "sprint": 4,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Correct locked attendance with permission, fresh authentication and mandatory reason.",
+    "acceptance": "Reason and before/after recorded in same transaction; unauthorized teacher override denied; no correction on cancelled session without reopening procedure.",
+    "dependencies": [
+      "FR-03",
+      "FR-05",
+      "FR-20"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-21",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6A academic-admin-only immutable 15-minute proposals, exact-action step-up/reconfirmation and mandatory reason apply overlays preserving original records/prior amendments. Concurrent/stale/expired/audit failure cases tested. Open unpublished terms only; independent reviewer/publication revisions deferred.",
+    "evidence": [
+      "docs/STAGE_6A_ATTENDANCE.md",
+      "tests/test_attendance_workflow.py",
+      "docs/evidence/stage6a/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-22",
+    "sprint": 4,
+    "priority": "P0",
+    "actor": "All authorized roles",
+    "requirement": "View accurate attendance summaries scoped to a student, subject or section.",
+    "acceptance": "Denominator includes only eligible finalized held sessions; late counts present under proposed policy; excused treatment configurable; zero denominator displays N/A; drafts/cancellations excluded.",
+    "dependencies": [
+      "FR-20",
+      "FR-21"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-22",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6A finalized eligible effective marks yield per-subject/overall Decimal count-based rates, frozen excused/threshold rules, N/A and missing-session warnings. Teachers see only their assigned lessons. Late weight must be 1; incompatible seed draft unchanged. Calendar, actual school policy acceptance and portals pending.",
+    "evidence": [
+      "docs/STAGE_6A_ATTENDANCE.md",
+      "tests/test_attendance_workflow.py",
+      "docs/evidence/stage6a/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-23",
+    "sprint": 5,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Define, validate and freeze grading policy and assessment definitions for a term/curriculum subject.",
+    "acceptance": "Weights sum to exactly 100%; positive max score and coefficients; configured letter thresholds ordered; policy version linked to term; locked versions immutable.",
+    "dependencies": [
+      "FR-08",
+      "FR-14"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-23",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6B demonstration policy/assessment configuration and exact-version fresh-auth freeze implemented; official school policy and replacement workflow pending.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-24",
+    "sprint": 5,
+    "priority": "P0",
+    "actor": "Teacher",
+    "requirement": "Enter, validate and save score drafts for eligible students in assigned assessments.",
+    "acceptance": "Range 0..max; absent/missing/exempt state not conflated with zero; student eligibility on assessment date; optimistic version prevents overwrite; unassigned teacher denied.",
+    "dependencies": [
+      "FR-14",
+      "FR-23",
+      "FR-12"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-24",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6B dated teacher score drafts, strict Decimal validation, transfer provenance and concurrent/stale checks implemented; school acceptance pending.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-25",
+    "sprint": 5,
+    "priority": "P0",
+    "actor": "Teacher / Academic admin",
+    "requirement": "Submit gradebook for review; admin approves or returns with reason.",
+    "acceptance": "Completeness checks before submit; submitted records read-only to teacher until returned; reviewer and reason tracked; approved gradebook cannot be silently edited.",
+    "dependencies": [
+      "FR-24",
+      "FR-05"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-25",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6B submit, approve/return submitted books and teacher reopen implemented; returning approved books deferred; human acceptance pending.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-26",
+    "sprint": 5,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Calculate normalized subject averages, weighted term results, letter grades and class ranks.",
+    "acceptance": "Use Decimal and approved policy; missing/unresolved score blocks result; competition rank tie rule documented; rounding follows versioned policy; matches school-validated examples.",
+    "dependencies": [
+      "FR-23",
+      "FR-25"
+    ],
+    "estimate_points": 8,
+    "test_id": "AT-26",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6B normalized frozen-policy Decimal previews, cohort eligibility and competition ranking implemented; school examples and publication acceptance pending.",
+    "evidence": [
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-27",
+    "sprint": 5,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Publish approved term results and lock a completed term.",
+    "acceptance": "All required gradebooks approved and data complete; publish creates immutable result snapshots; families see published only; locked term rejects normal changes; publication atomic.",
+    "dependencies": [
+      "FR-25",
+      "FR-26",
+      "FR-22"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-27",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6C implements initial demonstration whole-term publication: all books approved, complete term-end cohorts/scores/attendance, immutable staged snapshots, creator-bound step-up, stale-source checks, atomic pointer/lock/audit and idempotent concurrent confirmation. School-policy acceptance and published revisions remain pending.",
+    "evidence": [
+      "docs/STAGE_6C_REPORTS.md",
+      "tests/test_publication_revisions.py",
+      "tests/test_reports_localization.py",
+      "docs/evidence/stage6c/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-28",
+    "sprint": 5,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Correct approved/published scores using a controlled revision workflow.",
+    "acceptance": "Fresh step-up and reason required; previous result retained; affected grades/ranks recomputed together; new revision replaces current only after approval/publication; audit links both.",
+    "dependencies": [
+      "FR-03",
+      "FR-27"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-28",
+    "status": "in_progress",
+    "implementation_notes": "Partial Stage 6B: submitted/unpublished score amendments preserve originals with step-up/reason/audit. Approved/published result revisions deferred.",
+    "evidence": [
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-29",
+    "sprint": 5,
+    "priority": "P0",
+    "actor": "Academic admin / Student / Parent",
+    "requirement": "Generate and download bilingual individual report card from published result snapshot.",
+    "acceptance": "School-approved layout; correct Khmer shaping, names, attendance and scores; draft not accessible; authorized student/parent only; export audited; old revisions only admin as authorized.",
+    "dependencies": [
+      "FR-27",
+      "FR-04"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-29",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6C implements private K–12 sample PDF from immutable current snapshots, local regular/bold Noto Sans Khmer, isolated bounded no-network renderer, post-render access recheck and atomic download audit. Synthetic browser/PDF evidence exists; official specimen, native Khmer reader and historical revision downloads remain pending.",
+    "evidence": [
+      "docs/STAGE_6C_REPORTS.md",
+      "tests/test_publication_revisions.py",
+      "tests/test_reports_localization.py",
+      "docs/evidence/stage6c/test-results.txt",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-30",
+    "sprint": 6,
+    "priority": "P0",
+    "actor": "Super admin / Academic admin",
+    "requirement": "View relevant summary metrics and work queues.",
+    "acceptance": "Counts scoped by current term and status; definitions documented; empty state explicit; audit events shown only to super admin; no individual student information on unauthorized dashboards.",
+    "dependencies": [
+      "FR-05",
+      "FR-12",
+      "FR-22",
+      "FR-27"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-30",
+    "status": "in_progress",
+    "implementation_notes": "Stage 4 provides security navigation and Stage 5A provides academic setup/enrollment navigation. Defined academic summary metrics and work queues remain pending; dashboard navigation is not full acceptance.",
+    "evidence": [
+      "docs/STAGE_4_SUPER_ADMIN.md",
+      "tests/test_admin_super.py",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py"
+    ]
+  },
+  {
+    "id": "FR-31",
+    "sprint": 6,
+    "priority": "P0",
+    "actor": "Teacher",
+    "requirement": "View teacher dashboard with today's classes, pending attendance and grade submissions.",
+    "acceptance": "Only own assignments and tasks; actions link to authorized workflow; no stale counts after submission; responsive mobile design.",
+    "dependencies": [
+      "FR-18",
+      "FR-20",
+      "FR-25"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-31",
+    "status": "in_progress",
+    "implementation_notes": "Own teacher schedule and gradebook navigation/status/entry implemented in Stages 6A/6B; full task metrics and dashboard acceptance pending.",
+    "evidence": [
+      "docs/STAGE_6A_ATTENDANCE.md",
+      "tests/test_attendance_workflow.py",
+      "docs/evidence/stage6a/test-results.txt",
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-32",
+    "sprint": 6,
+    "priority": "P0",
+    "actor": "Student",
+    "requirement": "View own profile, schedule, attendance history and published academic results.",
+    "acceptance": "Student identity is derived from account link, not query string; draft results hidden; empty or graduated state supported; direct other-student URL denied.",
+    "dependencies": [
+      "FR-11",
+      "FR-22",
+      "FR-27",
+      "FR-29"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-32",
+    "status": "in_progress",
+    "implementation_notes": "Stage 7 derives the student from the signed-in account and displays scoped placement, timetable, finalized attendance and published assessments. Immutable report history and direct PDF checks remain in force.",
+    "evidence": [
+      "tests/test_family_portal.py",
+      "docs/STAGE_7_PORTAL.md",
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_6C_REPORTS.md",
+      "tests/test_publication_revisions.py",
+      "tests/test_reports_localization.py",
+      "docs/evidence/stage6c/test-results.txt",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-33",
+    "sprint": 6,
+    "priority": "P0",
+    "actor": "Parent",
+    "requirement": "Select linked child and view that child's schedule, attendance and published results.",
+    "acceptance": "Child switcher lists verified active links only; tampered child ID denied; no active links yields safe empty state; revocation removes access without requiring new login.",
+    "dependencies": [
+      "FR-11",
+      "FR-32"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-33",
+    "status": "in_progress",
+    "implementation_notes": "Stage 7 adds a verified-child switcher, safe empty state and per-child scope across overview, schedule, finalized attendance, results and direct PDF downloads.",
+    "evidence": [
+      "tests/test_family_portal.py",
+      "docs/STAGE_7_PORTAL.md",
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_6C_REPORTS.md",
+      "tests/test_publication_revisions.py",
+      "tests/test_reports_localization.py",
+      "docs/evidence/stage6c/test-results.txt",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-34",
+    "sprint": 6,
+    "priority": "P0",
+    "actor": "Academic admin",
+    "requirement": "Search and export scoped student/class attendance and approved result summaries.",
+    "acceptance": "Filter by term/section/status; consistent totals; server validates scope; spreadsheet formula injection neutralized in CSV; exported fields minimized and audit recorded.",
+    "dependencies": [
+      "FR-22",
+      "FR-27",
+      "FR-04"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-34",
+    "status": "not_started"
+  },
+  {
+    "id": "FR-35",
+    "sprint": 6,
+    "priority": "P0",
+    "actor": "All roles",
+    "requirement": "Use Khmer/English language switch, accessible forms and mobile-friendly navigation.",
+    "acceptance": "All core labels, errors, dates and report text reviewed in both languages; locale persists without changing permissions; no broken Khmer or clipped mobile forms.",
+    "dependencies": [
+      "FR-30",
+      "FR-31",
+      "FR-32",
+      "FR-33"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-35",
+    "status": "in_progress",
+    "implementation_notes": "Stage 6C adds local Khmer font PDF templates with bilingual report fields and synthetic complex-script visual/mobile evidence. Native-reader terminology, perfect text extraction, application-wide translation/locale preference and accessibility acceptance remain pending.",
+    "evidence": [
+      "docs/STAGE_6C_REPORTS.md",
+      "tests/test_publication_revisions.py",
+      "tests/test_reports_localization.py",
+      "docs/evidence/stage6c/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-36",
+    "sprint": 6,
+    "priority": "P1",
+    "actor": "Academic admin",
+    "requirement": "Import students and teachers from UTF-8 CSV after preview and validation.",
+    "acceptance": "Accept BOM, limit file size/rows, validate duplicate and capacity both at preview and commit; all-or-nothing transaction; errors by row; no plaintext credentials in downloads.",
+    "dependencies": [
+      "FR-10",
+      "FR-11",
+      "FR-12",
+      "FR-05"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-36",
+    "status": "in_progress",
+    "implementation_notes": "Stage 5B technical increment implemented: bounded UTF-8-sig profile CSV, creator/auth-version-bound expiring preview, all-row errors, commit revalidation, duplicate and interval-capacity races, atomic domain/audit writes, non-secret summary and CLI expiry cleanup. User selected architecture/no credential exports and every row valid. Native-reader, operational cleanup scheduling and school acceptance remain pending.",
+    "evidence": [
+      "docs/STAGE_5B_CSV_IMPORT.md",
+      "tests/test_csv_import.py"
+    ]
+  },
+  {
+    "id": "FR-37",
+    "sprint": 6,
+    "priority": "P1",
+    "actor": "Parent / Student / Academic admin",
+    "requirement": "Request leave and review requests with reason and dates.",
+    "acceptance": "Only linked child/self; overlapping request and invalid date rejected; approved leave is input to attendance confirmation, not automatic rewrite of locked records; decisions audited.",
+    "dependencies": [
+      "FR-11",
+      "FR-19",
+      "FR-21"
+    ],
+    "estimate_points": 5,
+    "test_id": "AT-37",
+    "status": "not_started"
+  },
+  {
+    "id": "FR-38",
+    "sprint": 6,
+    "priority": "P1",
+    "actor": "Academic admin",
+    "requirement": "Publish announcements for chosen roles, terms or sections and show unread notices.",
+    "acceptance": "Only intended recipient sees notice; publish/unpublish audited; no SMS, chat or email delivery; accessible list and empty state.",
+    "dependencies": [
+      "FR-04",
+      "FR-32",
+      "FR-33"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-38",
+    "status": "not_started"
+  },
+  {
+    "id": "FR-39",
+    "sprint": 7,
+    "priority": "P1",
+    "actor": "Academic admin",
+    "requirement": "Export a bounded class batch of published report cards.",
+    "acceptance": "Each included student meets access policy and same term; size limits; private non-public temporary output; ZIP names safe; export audited.",
+    "dependencies": [
+      "FR-29"
+    ],
+    "estimate_points": 3,
+    "test_id": "AT-39",
+    "status": "in_progress",
+    "implementation_notes": "User-requested Stage 6C class ZIP implemented with per-object current-publication authorization/audit, ID-only filenames, in-memory private no-store output and 30-report/32-MiB/60-second bounds. Individual download remains available for larger classes; merged PDF and load/school acceptance remain pending.",
+    "evidence": [
+      "docs/STAGE_6C_REPORTS.md",
+      "tests/test_publication_revisions.py",
+      "tests/test_reports_localization.py",
+      "docs/evidence/stage6c/test-results.txt"
+    ]
+  },
+  {
+    "id": "FR-40",
+    "sprint": 7,
+    "priority": "P1",
+    "actor": "Academic admin",
+    "requirement": "Configure short-course intakes, modular subjects and pass/fail results in separate program type.",
+    "acceptance": "Concurrent short-course and K–12 enrollment allowed only by approved policy; no cross-program ranking; conflicts across overlapping intakes; intake certificate validated; no effect on P0 tests.",
+    "dependencies": [
+      "FR-07",
+      "FR-08",
+      "FR-12",
+      "FR-17",
+      "FR-27"
+    ],
+    "estimate_points": 13,
+    "test_id": "AT-40",
+    "status": "in_progress",
+    "implementation_notes": "Stage 2 sample course catalogs retained. Stage 5A user explicitly selected K12 plus short-course term calendars and deferred course enrollment. No intake/enrollment/course grading extension or official course policy is implemented. Catalog plus pure weighted-percentage/pass-fail calculator only; short-course intake/enrollment/grading schema and workflow remain deferred.",
+    "evidence": [
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_5A_ACADEMIC_SETUP.md",
+      "tests/test_admin_academic.py",
+      "docs/STAGE_6B_GRADING.md",
+      "tests/test_grading_workflow.py",
+      "docs/evidence/stage6b/test-results.txt",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  },
+  {
+    "id": "FR-41",
+    "sprint": 8,
+    "priority": "P0",
+    "actor": "IT operator",
+    "requirement": "Deploy reproducible private demo and perform database backup/restore.",
+    "acceptance": "Pinned dependencies, migrations as separate role, runtime least privilege, no public DB port, HTTPS for remote deployment; restore into clean test DB and verify key counts and reports.",
+    "dependencies": [
+      "FR-05",
+      "FR-29",
+      "FR-35"
+    ],
+    "estimate_points": 8,
+    "test_id": "AT-41",
+    "status": "in_progress",
+    "implementation_notes": "Stage 1 configuration, pinned dependencies and owner/runtime role separation verified; deployment/migrations/restore not implemented.",
+    "evidence": [
+      "docs/STAGE_1_FOUNDATION.md",
+      "docs/STAGE_8B_DEPLOYMENT.md",
+      "tests/test_production_deployment.py"
+    ]
+  },
+  {
+    "id": "FR-42",
+    "sprint": 7,
+    "priority": "P0",
+    "actor": "Thesis team / reviewer",
+    "requirement": "Verify end-to-end workflows, authorization and usability with synthetic records and approved test users.",
+    "acceptance": "Traceable expected vs actual results; all release-blocking defects resolved; failed tests retained as evidence and retested; UAT feedback and limitations recorded.",
+    "dependencies": [
+      "FR-01..FR-35"
+    ],
+    "estimate_points": 8,
+    "test_id": "AT-42",
+    "status": "in_progress",
+    "implementation_notes": "Stage 1–3A foundation, database, security-guard/ABAC/audit and concurrency evidence recorded. Full integrated identity workflows, independent security review, UAT, performance and release acceptance remain pending.",
+    "evidence": [
+      "docs/STAGE_1_FOUNDATION.md",
+      "docs/STAGE_2_MODELS.md",
+      "docs/STAGE_3A_SECURITY.md",
+      "docs/STAGE_8A_VERIFICATION.md"
+    ]
+  }
+]

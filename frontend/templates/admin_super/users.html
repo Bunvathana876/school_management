@@ -1,0 +1,65 @@
+{% extends 'admin_super/layout.html' %}
+{% from 'admin_super/_forms.html' import field, pagination %}
+{% from '_icons.html' import icon %}
+{% block page_title %}Users{% endblock %}
+{% block admin_heading %}User Accounts{% endblock %}
+{% block admin_content %}
+<div class="section-heading">
+  <div>
+    <h2 class="h3">Users</h2>
+    <p class="text-secondary mb-0">{{ total }} matching account{{ '' if total == 1 else 's' }}</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('admin_super.create_user') }}">{{ icon('user-plus', 'icon-sm') }} Create user</a>
+</div>
+
+<search aria-label="Filter user accounts">
+  <form class="panel filter-grid" method="get" action="{{ url_for('admin_super.users') }}">
+    {{ field(form.q) }}
+    {{ field(form.role) }}
+    {{ field(form.is_active) }}
+    <div class="action-row">
+      <button class="btn btn-primary" type="submit">{{ icon('search', 'icon-sm') }} Search</button>
+      {% if form.q.data or form.role.data or form.is_active.data %}
+      <a class="btn btn-secondary" href="{{ url_for('admin_super.users') }}">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+</search>
+
+{% if form.page.errors %}<p class="field-errors">Enter a valid page number.</p>{% endif %}
+
+{% for user in rows %}
+<article class="panel account-row">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+      <h3 class="h4 mb-0 mono">{{ user.user_code }}</h3>
+      <span class="badge">{{ user.role.replace('_', ' ').title() }}</span>
+      <span class="badge {{ 'badge-success' if user.is_active else 'badge-danger' }}">
+        {{ 'Active' if user.is_active else 'Inactive' }}
+      </span>
+    </div>
+    <div lang="km">{{ user.full_name_kh or '—' }}</div>
+    {% if user.full_name_en %}<div class="small">{{ user.full_name_en }}</div>{% endif %}
+    <p class="small text-secondary mb-0 mono">{{ user.login_normalized }}</p>
+  </div>
+  <div class="small text-secondary">
+    Linked profile names appear only when connected by an Academic Administrator.
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_super.edit_user', user_id=user.id) }}">
+      Edit <span class="visually-hidden">{{ user.user_code }}</span>
+    </a>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_super.reset_password', user_id=user.id) }}">
+      Reset password <span class="visually-hidden">for {{ user.user_code }}</span>
+    </a>
+  </div>
+</article>
+{% else %}
+<section class="empty-state">
+  <p class="mb-0">No accounts match these filters.</p>
+</section>
+{% endfor %}
+
+{{ pagination('admin_super.users', page, pages, dict(q=form.q.data or '', role=form.role.data or '', is_active=form.is_active.data or '')) }}
+<p class="small text-secondary mt-2">Names are shown only for linked school profiles. Account changes do not edit those profiles.</p>
+{% endblock %}

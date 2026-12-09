@@ -1,0 +1,89 @@
+{% extends 'admin_academic/layout.html' %}
+{% from 'admin_super/_forms.html' import pagination %}
+{% from '_icons.html' import icon %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <h2 class="h3">{{ title }}</h2>
+    <p class="text-secondary mb-0">{{ total }} record{{ '' if total == 1 else 's' }}</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('admin_academic.editor', resource=resource) }}">
+    {{ icon('plus', 'icon-sm') }} Create {{ title.lower() }}
+  </a>
+</div>
+
+<search aria-label="Search {{ title.lower() }}">
+  <form class="panel panel-compact search-row" method="get">
+    <div class="form-group">
+      <label class="form-label" for="q">Search code or name</label>
+      <input class="form-control" type="search" id="q" name="q" maxlength="100" value="{{ q }}" autocapitalize="none" spellcheck="false">
+    </div>
+    <button class="btn btn-primary" type="submit">{{ icon('search', 'icon-sm') }} Search</button>
+    {% if q %}
+    <a class="btn btn-secondary" href="{{ url_for('admin_academic.directory', resource=resource) }}">Reset</a>
+    {% endif %}
+  </form>
+</search>
+
+{% if resource == 'subjects' %}
+<p class="small text-secondary">Subject coefficients and assessment maxima are configured per versioned grading policy, not in the subject catalog.</p>
+{% elif resource == 'terms' %}
+<p class="small text-secondary">Displayed end dates are inclusive. Locked or published terms are immutable. Short-course entries define calendar dates only.</p>
+{% endif %}
+
+<div class="directory-list">
+  {% for row in rows %}
+  <article class="panel directory-item">
+    <div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <h3 class="h4 mb-0 mono">{{ row.code or row.room_code or ('Curriculum #' ~ row.id) }}</h3>
+        {% set state_label = row.status if row.status is defined else ('Active' if row.is_active else 'Archived') %}
+        <span class="badge {{ 'badge-success' if state_label|lower in ['active', 'open'] else ('badge-warning' if state_label|lower == 'setup' else '') }}">
+          {{ state_label }}
+        </span>
+        {% if row.is_current %}<span class="badge badge-active">Current year</span>{% endif %}
+      </div>
+      {% if row.name_kh %}<p lang="km" class="mb-0 mt-1">{{ row.name_kh }}</p>{% endif %}
+      {% if row.name_en or row.name or row.label %}
+      <p class="mb-0">{{ row.name_en or row.name or row.label }}</p>
+      {% endif %}
+      <div class="directory-meta">
+        {% if row.start_date %}
+        <span class="tabular">{{ row.start_date }} to {{ row.end_exclusive|last_included_date }} (included)</span>
+        {% endif %}
+        {% if row.curriculum_version %}
+        <span>Grade #{{ row.grade_level_id }} · {{ row.stream }} · version {{ row.curriculum_version }} · effective {{ row.effective_date }}</span>
+        {% endif %}
+        {% if resource == 'classes' %}
+        <span>Max {{ row.max_students }} students · Term #{{ row.term_id }}</span>
+        {% endif %}
+        {% if row.capacity %}
+        <span>{{ row.capacity }} seats{% if row.building %} · {{ row.building }}{% endif %}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="action-row">
+      {% if row.curriculum_version %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.add_offering', row_id=row.id) }}">Add subject offering</a>
+      {% endif %}
+      {% if resource == 'classes' %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.class_detail', section_id=row.id) }}">
+        View roster <span class="visually-hidden">{{ row.code }}</span>
+      </a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.results_preview', section_id=row.id) }}">
+        Results preview
+      </a>
+      {% endif %}
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.editor', resource=resource, row_id=row.id) }}">
+        Review / edit <span class="visually-hidden">record {{ row.id }}</span>
+      </a>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">No records found. Create the first record to continue.</div>
+  {% endfor %}
+</div>
+
+{{ pagination('admin_academic.directory', page, pages, dict(resource=resource, q=q)) }}
+{% endblock %}

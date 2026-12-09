@@ -1,0 +1,129 @@
+STAGE 6C EXECUTION RECORD
+Date: 2026-12-05 (Asia/Phnom_Penh)
+Environment: macOS ARM64; Python 3.12.12; PostgreSQL 18.7; pinned WeasyPrint 70.
+No production/external database, real child data, credential export, added dependency, commit or deployment.
+
+REPRODUCIBLE COMMANDS
+SMS_TEST_PG_BIN=/absolute/path/to/postgresql18/bin .venv/bin/python -m pytest -q --tb=short -o faulthandler_timeout=60
+SMS_TEST_PG_BIN=/absolute/path/to/postgresql18/bin .venv/bin/python -m pytest -q tests/test_publication_revisions.py tests/test_reports_localization.py tests/test_migrations.py tests/test_idor_policies.py --tb=short -o faulthandler_timeout=60
+SMS_TEST_PG_BIN=/absolute/path/to/postgresql18/bin .venv/bin/python -m pytest -q tests/test_publication_revisions.py::test_publish_and_generate_snapshot_pdf tests/test_publication_revisions.py::test_unrelated_creator_and_role_and_csrf_denied tests/test_reports_localization.py::test_pdf_preserves_full_subject_precision_at_rounding_boundary --tb=short -o faulthandler_timeout=60
+.venv/bin/python -m compileall -q app migrations tests
+.venv/bin/python -m pip check
+ruff check <19 changed Python files listed below>
+ruff format --check <the same 19 Python files>
+
+LOCAL EXECUTION
+/tmp/run_stage6c_tests.py supplied the approved disposable PostgreSQL binary directory and invoked the commands above. Tests create/stop/remove their own socket-only clusters with actual owner/runtime roles; no SQLite substitution.
+
+OBSERVED PASS RESULTS (separate runs, not cumulative coverage)
+- schema3: 110 passed, 48.66s (migration, grading, attendance)
+- newtests2: 33 passed, 22.81s (initial new modules)
+- all1: 646 passed, zero skipped, 152.18s (full regression before additional renderer/rounding cases and final presentation refinements)
+- finalfocused: 74 passed, 29.77s (publication/reports/migration/IDOR)
+- precision_final: 40 passed, 24.85s (new modules before six invalid-snapshot cases)
+- releasefinal: 81 passed, zero skipped, 30.28s (46 publication/report cases plus migration/IDOR)
+- display_recheck: 3 passed, 4.23s after final review display and overflow wording changes
+- scoped Ruff: All checks passed; 19 files already formatted
+- compileall: exit 0
+- pip check: No broken requirements found.
+No claim that the entire suite was rerun after the last refinements; no skipped database tests, repository-wide lint or coverage percentage is claimed for these successful runs.
+
+FAILURES FOUND AND CORRECTED
+- Initial migration regression: new current_publication_id mapper could not seed through old revision 0001. The legacy test now seeds current schema before downgrade, then verifies legacy upgrade preservation.
+- Initial publication constraint also attached to terms referenced NEW.term_id incorrectly. Removed redundant term constraint; the publication-table deferred constraint still enforces matching locked pointer at commit.
+- Synthetic fixture exceeded source Decimal scale; fixture corrected to supported precision.
+- Dynamic PDF routes initially lacked required object policy metadata; explicit result/class scopes now run before view execution.
+- macOS rejected attempted memory setrlimit values; tested RSS watchdog now accompanies wall/CPU/output bounds. Linux limits are implemented but not executed on this host.
+- WeasyPrint 70 resource fetcher failure propagation needed its URLFetcherResponse API; tests now prove all non-font URL schemes fail closed.
+- A browser keyboard-focus indicator was invisible; scoped CSS corrected and manually rechecked.
+- Initial report layout left signatures/provenance on a second page. Compact spacing and a running footer yield one inspected page for both final samples.
+- Final review found potential subject double rounding from the numeric projection and a missing InvalidOperation import on invalid snapshot input. Canonical exact snapshot text now drives PDF/review display; valid rounding-boundary and six invalid-input cases pass.
+
+MANUAL EVIDENCE
+Synthetic admin browser flow: sign-in/MFA -> whole-term preview -> reason/remarks -> exact password/TOTP proof -> review -> explicit publish/lock -> individual PDF/class ZIP download.
+Synthetic parent browser flow: sign-in -> reports -> only verified linked student visible -> PDF download. Foreign student absent.
+360px admin/family viewport fit, >=44px download controls, keyboard focus outline verified (3px).
+Browser skill execution tool unavailable; disclosed connected Playwright fallback used. Favicon 404 and username autocomplete advisory observed.
+Final PDFs regenerated after renderer/precision fixes from synthetic fixture via actual runtime routes (short template offline only); WeasyPrint output rendered to PNG with macOS PDFKit. Both PDFs have 1 page. Complex Khmer visually inspected; no native-reader certification. Some PDFKit extracted Khmer clusters differ; perfect copy/text accessibility not claimed.
+Private preview processes stopped; no listener at 127.0.0.1:8774; private credential file/key directories removed; test clusters cleaned up. Existing unrelated PostgreSQL service left untouched.
+
+MIGRATION/BOUNDARIES
+New revision 0010 and its frozen schema/guard SQL add publication/result tables and term pointer. Upgrade/downgrade, schema parity and runtime permissions tested. Downgrade refuses any staged/published history. Earlier migration files and dependency pins unchanged. External DB migration remains an operator step.
+Only initial demonstration publication; no published correction/republication, independent second reviewer, official school approval, live short-course certificate, historical renderer dispatcher or expired-proposal purge.
+Renderer 256KiB input/8 pages/8MiB/15s; ZIP <=30 reports/32MiB/60s. macOS RSS polling is not a hard allocation cap. Native Linux/container integration, school/native-reader acceptance, full accessibility/load/restore remain pending.
+Audit means generated_for_release, not client receipt.
+
+CHANGED FILE INVENTORY
+ADDED app/forms/publication.py
+ADDED app/services/pdf_service.py
+ADDED app/services/pdf_worker.py
+ADDED app/services/publication_service.py
+ADDED app/static/css/reports.css
+ADDED app/templates/admin_academic/publication_confirm.html
+ADDED app/templates/admin_academic/publication_preview.html
+ADDED app/templates/admin_academic/publications.html
+ADDED app/templates/admin_academic/reports.html
+ADDED app/templates/pdf/_style_v1.html
+ADDED app/templates/pdf/report_card_k12.html
+ADDED app/templates/pdf/report_card_short.html
+ADDED app/templates/portal/reports.html
+ADDED docs/STAGE_6C_REPORTS.md
+ADDED docs/evidence/stage6c/admin-reports-mobile.png
+ADDED docs/evidence/stage6c/family-mobile.png
+ADDED docs/evidence/stage6c/publication-confirm.png
+ADDED docs/evidence/stage6c/publication-preview.png
+ADDED docs/evidence/stage6c/sample-class.zip
+ADDED docs/evidence/stage6c/sample-k12.pdf
+ADDED docs/evidence/stage6c/sample-k12.png
+ADDED docs/evidence/stage6c/sample-short.pdf
+ADDED docs/evidence/stage6c/sample-short.png
+ADDED docs/evidence/stage6c/test-results.txt
+ADDED migrations/sql/0010_publication_guards.sql
+ADDED migrations/sql/0010_publication_schema.sql
+ADDED migrations/versions/0010_publication_reports.py
+ADDED tests/test_publication_revisions.py
+ADDED tests/test_reports_localization.py
+MODIFIED ARCHITECTURE.md
+MODIFIED README.md
+MODIFIED app/__init__.py
+MODIFIED app/blueprints/admin_academic.py
+MODIFIED app/blueprints/portal.py
+MODIFIED app/models/__init__.py
+MODIFIED app/models/academic.py
+MODIFIED app/models/publication.py
+MODIFIED app/security/policies.py
+MODIFIED app/security/step_up.py
+MODIFIED app/services/attendance_service.py
+MODIFIED app/services/audit_service.py
+MODIFIED app/services/grading_service.py
+MODIFIED app/templates/admin_academic/layout.html
+MODIFIED app/templates/auth/dashboard.html
+MODIFIED docs/04_SYSTEM_DESIGN.md
+MODIFIED docs/06_PRODUCT_BACKLOG.md
+MODIFIED docs/07_SPRINT_PLAN.md
+MODIFIED docs/08_AI_AGENT_BUILD_PLAYBOOK_V2.md
+MODIFIED docs/09_DEVELOPMENT_TESTING.md
+MODIFIED docs/11_DECISIONS_REFERENCES.md
+MODIFIED docs/requirements_traceability.json
+MODIFIED tests/test_migrations.py
+
+SCOPED PYTHON LINT FILES
+app/__init__.py
+app/blueprints/admin_academic.py
+app/blueprints/portal.py
+app/forms/publication.py
+app/security/policies.py
+app/security/step_up.py
+app/models/__init__.py
+app/models/academic.py
+app/models/publication.py
+app/services/pdf_service.py
+app/services/grading_service.py
+app/services/pdf_worker.py
+app/services/audit_service.py
+app/services/attendance_service.py
+app/services/publication_service.py
+tests/test_reports_localization.py
+tests/test_migrations.py
+tests/test_publication_revisions.py
+migrations/versions/0010_publication_reports.py

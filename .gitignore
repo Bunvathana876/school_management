@@ -1,0 +1,36 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Secrets, local env, and runtime data
+.env
+.env.*
+!.env.example
+!.env.production.example
+.runtime/
+*mfa*keys*.json
+credentials.json
+*.log
+*.pid
+*.pem
+*.key
+.pgpass
+.playwright-mcp/

@@ -1,0 +1,66 @@
+{% extends 'admin_academic/layout.html' %}
+{% block academic_content %}
+<section class="panel">
+  <h2 class="h3">Review complete term</h2>
+  <p class="mb-1">
+    <strong><span lang="km">{{ data.context.school_name_kh }}</span> / {{ data.context.school_name_en }}</strong><br>
+    <span class="small text-secondary">Sample policy {{ data.context.policy_version }} · pass {{ data.context.pass_threshold }}%</span>
+  </p>
+  <p class="small text-secondary">{{ data.context.year }} · {{ data.context.term }} · <strong>{{ data.rows|length }}</strong> students</p>
+  <div class="alert alert-info">
+    <strong>Sample / Demonstration.</strong> Every listed student has complete approved scores and finalized scheduled attendance. Nothing is published until fresh step-up authentication and final confirmation.
+  </div>
+
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.reason.label(class_='form-label') }}
+      {{ form.reason(class_='form-control') }}
+    </div>
+
+    {% for row in data.rows %}
+    {% set note = form.remarks[loop.index0] if loop.index0 < form.remarks|length else none %}
+    <article class="panel panel-compact mb-2">
+      <div class="section-heading mb-1">
+        <div>
+          <h3 class="h4 mb-0"><span class="mono">{{ row.identity_snapshot.student_code }}</span> · <span lang="km">{{ row.identity_snapshot.name_kh }}</span></h3>
+          <p class="small text-secondary mb-0">{{ row.identity_snapshot.name_en }} · <span lang="km">{{ row.identity_snapshot.section_kh }}</span></p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap tabular">
+          <span class="badge badge-active">Avg {{ row.average }}</span>
+          <span class="badge">{{ row.letter_grade }}</span>
+          <span class="badge {{ 'badge-success' if row.passed else 'badge-danger' }}">{{ 'Passed' if row.passed else 'Failed' }}</span>
+          <span class="badge">Rank {{ row.rank }} / {{ row.cohort_size }}</span>
+        </div>
+      </div>
+
+      <details>
+        <summary>Subject results and attendance</summary>
+        <ul class="small mt-1 mb-1">
+          {% for subject in row.subjects %}
+          <li class="tabular"><span lang="km">{{ subject.name_kh }}</span> / {{ subject.name_en }} · {{ subject.assessment_snapshot[0].subject_average_exact|report_decimal }}% · coefficient {{ subject.coefficient }}</li>
+          {% endfor %}
+        </ul>
+        <p class="small text-secondary tabular mb-0">
+          Present {{ row.attendance_snapshot.overall.present }} · Late {{ row.attendance_snapshot.overall.late }} · Absent {{ row.attendance_snapshot.overall.absent }} · Excused {{ row.attendance_snapshot.overall.excused }} · Rate {{ row.attendance_snapshot.overall.rate if row.attendance_snapshot.overall.rate is not none else 'N/A' }}
+        </p>
+      </details>
+
+      {% if note %}
+      <div class="form-group mt-2 mb-0">
+        {{ note.student_id() }}
+        {{ note.remark.label(class_='form-label') }}
+        {{ note.remark(class_='form-control', rows=2) }}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+
+    {% if form.errors %}
+    <div class="alert alert-danger" role="alert">Check the required reason and remarks (at most 500 characters), then reload if the roster has changed.</div>
+    {% endif %}
+
+    <button class="btn btn-primary mt-2" type="submit">Prepare exact publication for confirmation</button>
+  </form>
+</section>
+{% endblock %}

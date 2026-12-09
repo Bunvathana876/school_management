@@ -1,0 +1,16 @@
+{% extends 'admin_super/layout.html' %}{% from 'admin_super/_forms.html' import field, pagination %}
+{% block page_title %}Users{% endblock %}
+{% block admin_content %}
+<div class="section-heading"><div><h2 class="h3">Users</h2><p class="text-secondary">{{ total }} matching account{{ '' if total == 1 else 's' }}</p></div><a class="btn btn-primary" href="{{ url_for('admin_super.create_user') }}">Create user</a></div>
+<form class="panel filter-grid" method="get">{{ field(form.q) }}{{ field(form.role) }}{{ field(form.is_active) }}<button class="btn btn-outline-primary align-self-end" type="submit">Search</button></form>
+{% if form.page.errors %}<p class="field-errors">Enter a valid page number.</p>{% endif %}
+{% for user in rows %}
+<article class="panel account-row">
+  <div><h3 class="h5 mb-1">{{ user.user_code }}</h3><div lang="km">{{ user.full_name_kh or '—' }}</div>{% if user.full_name_en %}<div>{{ user.full_name_en }}</div>{% endif %}<p class="small text-secondary mb-0">{{ user.login_normalized }}</p></div>
+  <div><span class="badge text-bg-light">{{ user.role.replace('_', ' ').title() }}</span><p class="mb-0 mt-2">{{ 'Active' if user.is_active else 'Inactive' }}</p></div>
+  <div class="row-actions"><a class="btn btn-outline-primary" href="{{ url_for('admin_super.edit_user', user_id=user.id) }}">Edit <span class="visually-hidden">{{ user.user_code }}</span></a><a class="btn btn-outline-secondary" href="{{ url_for('admin_super.reset_password', user_id=user.id) }}">Reset password <span class="visually-hidden">for {{ user.user_code }}</span></a></div>
+</article>
+{% else %}<section class="panel"><p class="mb-0">No accounts match these filters.</p></section>{% endfor %}
+{{ pagination('admin_super.users', page, pages, dict(q=form.q.data or '', role=form.role.data or '', is_active=form.is_active.data or '')) }}
+<p class="small text-secondary">Names are shown only for linked school profiles. Account changes do not edit those profiles.</p>
+{% endblock %}

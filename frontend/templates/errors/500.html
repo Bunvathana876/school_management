@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}500 · Something went wrong{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="eyebrow">HTTP 500</p>
+  <h1>500 · Something went wrong</h1>
+  <p>An unexpected error occurred while processing the request. Please try again later.</p>
+  <div class="mt-3">
+    <a class="btn btn-secondary" href="{{ request.script_root }}/dashboard">Return to workspace</a>
+  </div>
+</section>
+{% endblock %}

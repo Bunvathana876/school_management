@@ -1,0 +1,42 @@
+{% extends 'admin_academic/layout.html' %}
+{% block academic_content %}
+<div class="section-heading">
+  <div>
+    <h2 class="h3">Gradebook review</h2>
+    <p class="text-secondary mb-0">Inspect teacher-submitted gradebooks, approve complete scorebooks, or open a new gradebook for an eligible assignment.</p>
+  </div>
+</div>
+
+{% for book, assignment, section, subject in rows %}
+<article class="panel directory-item mb-2">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h3 class="h4 mb-0">
+        <span class="mono">{{ section.code }}</span> · <span lang="km">{{ subject.name_kh }}</span> / {{ subject.name_en }}
+      </h3>
+      <span class="badge {{ 'badge-success' if book.status == 'approved' else ('badge-active' if book.status == 'submitted' else ('badge-warning' if book.status == 'returned' else '')) }}">
+        {{ book.status|title }}
+      </span>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.gradebook', book_id=book.id) }}">Review gradebook</a>
+  </div>
+</article>
+{% else %}
+<section class="empty-state mb-3">No gradebooks.</section>
+{% endfor %}
+
+<section class="panel form-panel mt-3">
+  <h3 class="h4">Open a gradebook</h3>
+  <p class="text-secondary">The teaching assignment must belong to an open term with a selected frozen grading policy. Selecting an existing assignment opens its existing book.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.assignment_id.label(class_='form-label') }}
+      {{ form.assignment_id(class_='form-select grading-select') }}
+    </div>
+    <button class="btn btn-primary" type="submit">Open gradebook</button>
+  </form>
+</section>
+{% endblock %}

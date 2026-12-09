@@ -1,0 +1,13 @@
+{% extends 'auth/layout.html' %}{% from 'auth/_fields.html' import field, failure %}
+{% block title %}Sign in · SMS{% endblock %}
+{% block auth_content %}
+<h1 id="auth-heading" class="h2">Welcome back</h1>
+<p class="text-secondary">Sign in with your school account.</p>
+{{ failure(error) }}
+<form method="post" action="{{ url_for('auth.login') }}">
+  {{ form.hidden_tag() }}
+  {{ field(form.identifier, 'username') }}{{ field(form.password, 'current-password') }}
+  {{ form.submit(class='btn btn-primary w-100') }}
+</form>
+<p class="small text-secondary mt-4 mb-0">Need help signing in? Contact your school administrator.</p>
+{% endblock %}

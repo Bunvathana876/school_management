@@ -1,0 +1,11 @@
+{% extends 'admin_super/layout.html' %}{% from 'admin_super/_forms.html' import field, pagination %}
+{% block page_title %}Audit logs{% endblock %}
+{% block admin_content %}
+<h2 class="h3">Audit logs</h2><p class="text-secondary">{{ total }} matching event{{ '' if total == 1 else 's' }}. Read-only history; times shown in Asia/Phnom_Penh.</p>
+<form method="get" class="panel audit-filters">{{ field(form.actor) }}{{ field(form.action) }}{{ field(form.target_table) }}{{ field(form.date_from) }}{{ field(form.date_to) }}<button class="btn btn-outline-primary align-self-end" type="submit">Filter events</button></form>
+{% if form.page.errors %}<p class="field-errors">Enter a valid page number.</p>{% endif %}
+{% for row in rows %}
+<article class="panel audit-event"><div class="section-heading"><h3 class="h5">{{ row.action }}</h3><time datetime="{{ row.created_at.isoformat() }}">{{ row.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</time></div><p class="small text-secondary">Actor: {{ row.actor_code or 'Unknown / system' }} · Target: {{ row.target_type }}{% if row.target_id %} #{{ row.target_id }}{% endif %} · Event #{{ row.id }}</p><p>{{ row.reason }}</p><details><summary>View before / after</summary><div class="diff-grid"><div><h4 class="h6 mt-3">Before</h4><pre>{{ row.before }}</pre></div><div><h4 class="h6 mt-3">After</h4><pre>{{ row.after }}</pre></div></div></details></article>
+{% else %}<section class="panel">No events match these filters.</section>{% endfor %}
+{{ pagination('admin_super.audit_logs', page, pages, dict(actor=form.actor.data or '', action=form.action.data or '', target_table=form.target_table.data or '', date_from=form.date_from.data or '', date_to=form.date_to.data or '')) }}
+{% endblock %}

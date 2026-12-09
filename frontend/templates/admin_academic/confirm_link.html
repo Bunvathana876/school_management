@@ -1,0 +1,29 @@
+{% extends 'admin_academic/layout.html' %}
+{% from 'admin_super/_forms.html' import check %}
+{% block academic_content %}
+<section class="panel form-panel">
+  <p class="eyebrow">GUARDIAN AUTHORITY · FINAL REVIEW</p>
+  <h2 class="h3">{{ 'Grant' if operation == 'verify' else 'Revoke' }} access</h2>
+  <dl class="kv-list">
+    <dt>Guardian</dt>
+    <dd><span class="mono">{{ guardian.guardian_code }}</span> · <span lang="km">{{ guardian.full_name_kh }}</span></dd>
+    <dt>Student</dt>
+    <dd><span class="mono">{{ student.student_code }}</span> · <span lang="km">{{ student.full_name_kh }}</span></dd>
+    <dt>Relationship</dt>
+    <dd><span lang="km">{{ link.relationship_kh }}</span>{% if link.relationship_en %} · {{ link.relationship_en }}{% endif %}</dd>
+    <dt>Verification reference</dt>
+    <dd class="mono">{{ link.verification_reference }}</dd>
+  </dl>
+  <p class="text-secondary">
+    {{ 'This verified guardian will gain read-only access to this student under family portal policies.' if operation == 'verify' else 'Portal access ends immediately on the next authorization check while preserving historical audit records.' }}
+  </p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ check(form.confirmed) }}
+    <div class="action-row mt-3">
+      {{ form.submit(class='btn btn-primary') }}
+      <a href="{{ url_for('admin_academic.parent_links') }}" class="btn btn-link">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

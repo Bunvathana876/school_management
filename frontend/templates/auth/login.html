@@ -1,0 +1,18 @@
+{% extends 'auth/layout.html' %}
+{% from 'auth/_fields.html' import field, failure %}
+{% block title %}Sign in · SMS{% endblock %}
+{% block auth_content %}
+<h1 id="auth-heading" class="h2">Sign in</h1>
+<p class="text-secondary">Enter your school user code or account email to access your workspace.</p>
+<p lang="km" class="small text-secondary">សូមបញ្ចូលលេខកូដគណនី ឬអ៊ីមែលរបស់សាលាដើម្បីចូលប្រើប្រាស់។</p>
+{{ failure(error) }}
+<form method="post" action="{{ url_for('auth.login') }}">
+  {{ form.hidden_tag() }}
+  {{ field(form.identifier, 'username', identifier=true) }}
+  {{ field(form.password, 'current-password') }}
+  {{ form.submit(class='btn btn-primary w-100') }}
+</form>
+<div class="auth-footer-note">
+  Need help signing in or resetting credentials? Contact your school administrator for verified recovery.
+</div>
+{% endblock %}

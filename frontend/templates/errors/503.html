@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Service unavailable{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="eyebrow">HTTP 503</p>
+  <h1>503 — Service unavailable</h1>
+  <p>The request could not be completed at this time. Verify database and key services or try again shortly.</p>
+  <div class="mt-3">
+    <a class="btn btn-secondary" href="{{ request.script_root }}/login">Return to sign in</a>
+  </div>
+</section>
+{% endblock %}

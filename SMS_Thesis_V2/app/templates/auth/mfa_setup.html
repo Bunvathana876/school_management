@@ -1,0 +1,16 @@
+{% extends 'auth/layout.html' %}{% from 'auth/_fields.html' import field, failure %}
+{% block title %}Set up authenticator · SMS{% endblock %}
+{% block auth_content %}
+<h1 id="auth-heading" class="h2">Protect your account</h1>
+<p class="text-secondary">Administrators need an authenticator app to sign in.</p>
+{{ failure(error) }}
+{% if qr %}
+<ol class="ps-3"><li>Scan this QR code in your authenticator app.</li><li>Enter its current 6-digit code below.</li></ol>
+<img class="mfa-qr" src="data:image/png;base64,{{ qr }}" alt="Scan this private setup code with your authenticator app">
+<p class="small text-secondary">Keep this QR code private. Setup expires after 10 minutes. If you cannot scan it, contact your school administrator.</p>
+<form method="post">{{ form.hidden_tag() }}{{ field(form.code, code=true) }}{{ form.submit(class='btn btn-primary w-100') }}</form>
+{% else %}
+<p>Have your authenticator app ready, then start setup.</p>
+<form method="post">{{ start_form.hidden_tag() }}<input type="hidden" name="intent" value="begin"><button type="submit" class="btn btn-primary w-100">Start setup</button></form>
+{% endif %}
+{% endblock %}

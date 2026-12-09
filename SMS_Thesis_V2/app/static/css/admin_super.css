@@ -1,0 +1,31 @@
+@font-face { font-family: 'Noto Sans Khmer'; src: url('../fonts/NotoSansKhmer-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Noto Sans Khmer'; src: url('../fonts/NotoSansKhmer-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+body { min-height: 100vh; background: #f5f7fa; }
+main#main-content { max-width: 76rem; margin-top: 2rem; }
+.workspace-heading, .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.eyebrow { color: #52647a; font-size: .7rem; letter-spacing: .12em; font-weight: 700; margin-bottom: .4rem; }
+.account-code { padding: .4rem .75rem; background: #e6eef2; border-radius: .5rem; font-weight: 600; }
+.workspace-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 2rem; padding-bottom: 1rem; border-bottom: 1px solid #dce3eb; }
+.workspace-nav form { margin-left: auto; }
+.workspace-nav a { display: inline-flex; min-height: 44px; align-items: center; }
+.panel { background: #fff; border: 1px solid #dce3eb; border-radius: .8rem; padding: 1.5rem; margin-bottom: 1rem; min-width: 0; }
+.form-panel { max-width: 44rem; }
+.account-row { display: grid; grid-template-columns: 1.4fr 1fr 1.3fr; align-items: center; gap: 1rem; }
+.row-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .5rem; }
+.filter-grid { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 1rem; align-items: start; }
+.filter-grid button, .audit-filters button { margin-bottom: 1rem; }
+.audit-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.admin-workspace .btn, .admin-workspace .form-control { min-height: 44px; }
+/* Native checkmarks stay visible under img-src 'self'; Bootstrap uses data URLs. */
+.admin-workspace .form-check-input { appearance: auto; background-image: none; accent-color: #075e68; }
+.admin-workspace .btn-primary { background: #075e68; border-color: #075e68; }
+.admin-workspace .btn-primary:hover { background: #064b53; border-color: #064b53; }
+.field-errors { color: #a31827; font-size: .875rem; }
+.field-errors p { margin: .25rem 0 0; }
+.pagination-bar { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+.diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; min-width: 0; }
+pre { background: #f5f7fa; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: .5rem; }
+.temporary-password { display: block; padding: 1rem; color: #172b45; background: #f5f7fa; font-size: 1.1rem; overflow-wrap: anywhere; }
+[lang='km'] { font-family: 'Noto Sans Khmer', sans-serif; line-height: 1.8; }
+summary { min-height: 44px; padding-top: .5rem; cursor: pointer; }
+@media (max-width: 760px) { .account-row, .filter-grid, .audit-filters, .diff-grid { grid-template-columns: 1fr; } .row-actions { justify-content: start; } .panel { padding: 1rem; } .workspace-nav { gap: .75rem; } }

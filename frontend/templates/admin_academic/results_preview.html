@@ -1,0 +1,59 @@
+{% extends 'admin_academic/layout.html' %}
+{% block academic_content %}
+<section class="panel">
+  <h2 class="h3"><span class="mono">{{ result.section.code }}</span> · unpublished calculation preview</h2>
+  <p class="text-secondary mb-1">
+    {{ result.term.name }} · Frozen policy {{ result.policy.policy_version }}{% if result.policy.is_demo %} · Demonstration rules, not verified MoEYS policy{% endif %}
+  </p>
+  <p class="small text-secondary">
+    Cohort date <strong class="tabular">{{ result.cohort_date }}</strong> · Final average uses 2-decimal HALF_UP; competition ranks are 1, 2, 2, 4. Only approved, fully recorded scores are calculated.
+  </p>
+  <div class="alert alert-warning mb-0">
+    This is not an issued result or report card. No results are published here. Incomplete students: <strong>{{ result.incomplete }}</strong>. Preview ranks cover only complete students.
+  </div>
+</section>
+
+<section class="panel">
+  <p class="small text-secondary">Scroll horizontally on small screens to inspect all columns.</p>
+  <div class="table-responsive" tabindex="0" role="region" aria-label="Scrollable grading table">
+    <table class="table grading-summary-table">
+      <thead>
+        <tr>
+          <th scope="col">Student</th>
+          <th scope="col">Term average</th>
+          <th scope="col">Letter</th>
+          <th scope="col">Outcome</th>
+          <th scope="col">Preview rank</th>
+          <th scope="col">Blockers</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in result.rows %}
+        <tr>
+          <td>
+            <strong class="mono">{{ row.code }}</strong><br>
+            <span lang="km">{{ row.name_kh }}</span>
+            {% if row.name_en %}<br><span class="small text-secondary">{{ row.name_en }}</span>{% endif %}
+          </td>
+          <td class="tabular">{{ row.value.average if row.value else 'Incomplete' }}</td>
+          <td class="mono">{{ row.value.letter if row.value else '—' }}</td>
+          <td>
+            {% if row.value %}
+            <span class="badge {{ 'badge-success' if row.value.passed else 'badge-danger' }}">
+              {{ 'Passed' if row.value.passed else 'Failed' }}
+            </span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="tabular">{{ row.rank if row.rank is not none else '—' }}</td>
+          <td>
+            {% for blocker in row.blockers %}<p class="small text-danger mb-1">{{ blocker }}</p>{% else %}<span class="small text-secondary">Ready</span>{% endfor %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-secondary">No students enrolled in this section on the cohort date.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

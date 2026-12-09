@@ -1,0 +1,103 @@
+Stage 6A verification — 04 December 2026 (Asia/Phnom_Penh)
+Python 3.12.12 / PostgreSQL 18.7 / macOS ARM64
+Only disposable socket-only PostgreSQL clusters and synthetic data.
+No existing or production database used; no commit/deployment.
+
+Full regression command:
+SMS_TEST_PG_BIN=/absolute/path/to/postgresql18/bin .venv/bin/python -m pytest -q --tb=short -o faulthandler_timeout=60
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 51%]
+........................................................................ [ 63%]
+........................................................................ [ 76%]
+........................................................................ [ 89%]
+...........................................................              [100%]
+563 passed in 97.79s (0:01:37)
+
+Focused attendance + CSV + migrations:
+SMS_TEST_PG_BIN=/absolute/path/to/postgresql18/bin .venv/bin/python -m pytest -q tests/test_attendance_workflow.py tests/test_csv_import.py tests/test_migrations.py --tb=short -o faulthandler_timeout=60
+........................................................................ [ 57%]
+......................................................                   [100%]
+126 passed in 37.85s
+
+Scoped Ruff command:
+ruff check app/__init__.py app/models/__init__.py app/models/operations.py app/models/publication.py app/security/policies.py app/security/step_up.py app/services/audit_service.py app/services/attendance_service.py app/forms/attendance.py app/blueprints/teacher.py app/blueprints/admin_academic.py migrations/versions/0008_attendance_workflow.py tests/test_attendance_workflow.py tests/test_csv_import.py
+All checks passed!
+
+.venv/bin/python -m compileall -q app migrations tests
+Exit 0, no output.
+
+.venv/bin/python -m pip check
+No broken requirements found. Exit 0.
+
+Development failures corrected before the final run:
+- Malformed/missing attendance FieldList could cause a template 500; reset mismatched form shape and added regression coverage.
+- Legacy provenance warning could be hidden by roster-refresh warning; preserve policy warning and regression test.
+- New test assertions corrected for existing AuditLog field names and SQLAlchemy JSON parameter parsing.
+- First full-suite run interrupted when an older CSV migration test retained a fixture read transaction and blocked DDL. Release scoped fixture session before migration; focused and full reruns pass. No migration/domain guard weakened.
+
+Review:
+Reviewed routes, service reauthorization, mutation transaction boundaries, policy/assignment/date checks, fresh-action binding, JSON/audit allowlists, amendment chain/stale-source checks, PostgreSQL triggers and migration reversibility. No known unresolved critical/high defect found in this scoped review; no independent security audit claimed.
+
+Browser:
+Connected Playwright fallback (Browser skill required tool unavailable).
+1440px teacher schedule and correction review/detail; 390px three-student unmarked/draft/submitted/locked roster; 360px rates; 768px width check.
+Teacher explicit held confirmation, Mark all present preview, Late exception, draft and reviewed submission exercised. Expired roster read-only. Admin MFA, exact-proposal password/TOTP step-up, explicit apply, retained original and effective rate exercised.
+Summary after amendment: Late 1 + Absent 1, denominator 2, 50.00%, below synthetic 80% threshold, missing lessons flagged, zero-session subject N/A.
+360/768px document widths equal viewport; visible keyboard focus observed; screenshots visually inspected, Khmer no observed clipping. Native-reader, 200% zoom, screen-reader/contrast and load tests not performed. Favicon 404 observed; no attendance-script error observed.
+Preview signed out/stopped; private credentials/key material and disposable database removed.
+
+Migration:
+0008 fresh/upgrade/downgrade/parity tested in disposable PostgreSQL; legacy provenance retained NULL; populated correction/policy history refuses downgrade. Actual runtime role denies destructive history/audit privileges. External database not migrated.
+
+Limits:
+Existing compatible frozen policy required; no policy setup/freezing. Draft seed late_weight 0.5 unchanged and unsupported for this formula. No holiday/calendar workflow (explicit held attestation), expired incomplete-draft recovery, independent second reviewer, publication revision, parent/student portals or complete G3 acceptance. No official school-policy approval inferred.
+
+Files changed/added relative to task snapshot:
+app/__init__.py
+app/blueprints/admin_academic.py
+app/blueprints/teacher.py
+app/forms/attendance.py
+app/security/policies.py
+app/security/step_up.py
+app/models/__init__.py
+app/models/operations.py
+app/models/publication.py
+app/services/audit_service.py
+app/services/attendance_service.py
+app/templates/admin_academic/attendance_correction.html
+app/templates/admin_academic/attendance_detail.html
+app/templates/admin_academic/layout.html
+app/templates/admin_academic/attendance.html
+app/templates/admin_academic/attendance_summary.html
+app/templates/admin_academic/attendance_confirm.html
+app/templates/teacher/schedule.html
+app/templates/teacher/layout.html
+app/templates/teacher/attendance.html
+app/templates/teacher/_summary.html
+app/templates/teacher/summary.html
+app/static/css/attendance.css
+app/static/js/attendance.js
+migrations/versions/0008_attendance_workflow.py
+migrations/sql/0008_attendance_guards.sql
+tests/test_csv_import.py
+tests/test_attendance_workflow.py
+docs/06_PRODUCT_BACKLOG.md
+docs/requirements_traceability.json
+docs/11_DECISIONS_REFERENCES.md
+docs/STAGE_6A_ATTENDANCE.md
+docs/09_DEVELOPMENT_TESTING.md
+docs/07_SPRINT_PLAN.md
+docs/08_AI_AGENT_BUILD_PLAYBOOK_V2.md
+docs/04_SYSTEM_DESIGN.md
+docs/evidence/stage6a/summary-mobile.png
+docs/evidence/stage6a/schedule-desktop.png
+docs/evidence/stage6a/correction-applied-desktop.png
+docs/evidence/stage6a/submitted-mobile.png
+docs/evidence/stage6a/unmarked-mobile.png
+docs/evidence/stage6a/locked-mobile.png
+docs/evidence/stage6a/correction-review-desktop.png
+ARCHITECTURE.md
+README.md
+docs/evidence/stage6a/test-results.txt

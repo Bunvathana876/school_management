@@ -1,0 +1,13 @@
+body { min-height: 100vh; background: #f5f7fa; }
+.auth-card { --bs-card-bg: #fff; border-radius: 1rem; }
+.auth-eyebrow { font-size: .7rem; letter-spacing: .12em; font-weight: 700; color: #52647a; }
+.auth-actions { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.auth-actions form { margin-left: auto; }
+.auth-card .btn, .auth-actions .btn { min-height: 44px; }
+.auth-card .btn-primary { background: #075e68; border-color: #075e68; }
+.auth-card .btn-primary:hover { background: #064b53; border-color: #064b53; }
+.auth-card .form-control { min-height: 48px; font-size: 1rem; }
+.auth-card .form-control:focus { border-color: #087e8b; box-shadow: 0 0 0 .2rem #087e8b33; }
+.field-errors { color: #a31827; font-size: .875rem; }
+.field-errors p { margin: .25rem 0 0; }
+.mfa-qr { display: block; width: 280px; max-width: 100%; height: auto; margin: 1rem auto; }

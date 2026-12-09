@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-5.3.8.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block content %}
+<section class="card border-0 shadow-sm auth-card" aria-labelledby="auth-heading">
+  <div class="card-body p-4 p-sm-5">
+    <p class="auth-eyebrow">SCHOOL MANAGEMENT SYSTEM</p>
+    {% block auth_content %}{% endblock %}
+  </div>
+</section>
+{% if g.sms_identity is defined %}
+<nav class="auth-actions" aria-label="Account navigation">
+  {% if g.sms_identity.phase == 'full' %}<a href="{{ url_for('auth.dashboard') }}">My dashboard</a>{% endif %}
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-secondary" type="submit">Sign out</button>
+  </form>
+</nav>
+{% endif %}
+{% endblock %}

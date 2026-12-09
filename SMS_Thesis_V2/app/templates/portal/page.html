@@ -1,0 +1,68 @@
+{% extends "auth/layout.html" %}
+{% block title %}Family portal · SMS{% endblock %}
+{% block auth_content %}
+{% if current_user.role == 'parent' %}
+<form method="get" class="mb-3">
+  <label for="child" class="form-label">Child Switcher</label>
+  <select id="child" name="student_id" class="form-select">
+    {% for child in children %}<option value="{{ child.id }}" {% if child.id == student.id %}selected{% endif %}>{{ child.full_name_kh }} · {{ child.student_code }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-outline-primary mt-2">View child</button>
+</form>
+{% endif %}
+<nav aria-label="Family portal" class="d-flex flex-wrap gap-3 mb-3">
+{% for name, endpoint, label in [('overview','overview','Overview'),('schedule','schedule_page','Weekly schedule'),('attendance','attendance_page','Attendance'),('reports','reports','Published results')] %}
+<a href="{{ url_for('portal.' ~ endpoint, student_id=student.id) }}" {% if view == name %}aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>
+<header class="border rounded p-3 mb-3">
+  <h1 id="auth-heading" class="h3" lang="km">{{ student.full_name_kh }}</h1>
+  <p class="mb-0">{% if student.full_name_en %}{{ student.full_name_en }} · {% endif %}{{ student.student_code }}</p>
+  {% if view == 'overview' %}
+  <dl class="mb-0 mt-2">
+    <dt>Class section</dt>
+    <dd>{{ (placement.ClassSection.name_kh or placement.ClassSection.code) if placement else 'No active placement' }}</dd>
+    <dt>Homeroom teacher</dt>
+    <dd class="mb-0">{{ placement.TeacherProfile.full_name_kh if placement and placement.TeacherProfile else 'Unassigned' }}</dd>
+  </dl>
+  {% endif %}
+</header>
+{% if view == 'overview' %}
+<h2 class="h4">Overview</h2>
+{% if summary and summary.overall.rate is not none and summary.overall.rate < 80 %}
+<div class="alert alert-danger" role="alert"><strong>Warning:</strong> attendance is below 80%.</div>
+{% endif %}
+<dl><dt>Attendance rate</dt><dd>{% if summary and summary.overall.rate is not none %}{{ summary.overall.rate }}%{% else %}Unavailable{% endif %}</dd>
+<dt>Latest exam average</dt><dd>{% if exam %}{{ exam[1] }}% · {{ exam[0] }} (total earned / possible points for published exams that day){% else %}No published exam available{% endif %}</dd>
+<dt>Latest published term average</dt><dd>{{ rows[0][0].average ~ '%' if rows else 'No published result' }}</dd></dl>
+{% elif view == 'schedule' %}
+<h2 class="h4">This week’s schedule</h2>
+{% for day, slot, subject, teacher, room in lessons %}
+<article class="border rounded p-3 mb-2"><h3 class="h5">{{ day.strftime('%A · %d %b') }} · {{ slot.start_time.strftime('%H:%M') }}–{{ slot.end_time.strftime('%H:%M') }}</h3>
+<p>{{ subject.name_kh }} · {{ subject.name_en }}</p>{{ teacher.full_name_kh }} · {{ room.label }}</article>
+{% else %}<p>No scheduled lessons this week.</p>{% endfor %}
+{% elif view == 'attendance' %}
+<h2 class="h4">Attendance by subject</h2>
+{% for subject in summary.subjects if summary %}<article><h3 class="h5">{{ subject.name_kh }} · {{ subject.name_en }}</h3>
+<p>{{ subject.rate ~ '%' if subject.rate is not none else 'No finalized rate' }} · Present {{ subject.present }} · Late {{ subject.late }} · Absent {{ subject.absent }} · Excused {{ subject.excused }}</p></article>
+{% else %}<p>No attendance summary is available.</p>{% endfor %}
+<h2 class="h4">Attendance history</h2>
+<form method="get"><input type="hidden" name="student_id" value="{{ student.id }}">
+{% if terms %}<label for="term">Term</label><select id="term" name="term_id" class="form-select">
+{% for term in terms %}<option value="{{ term.id }}" {% if term.id == selected_term.id %}selected{% endif %}>{{ term.name }}</option>{% endfor %}</select>{% endif %}
+<label for="status">Status</label><select id="status" name="status" class="form-select">
+{% for value in ['', 'absent', 'late', 'excused'] %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ value|title or 'All exceptions' }}</option>{% endfor %}</select>
+<button class="btn btn-outline-primary my-2">Filter</button></form>
+{% for day, subject, mark, remark in history %}<article class="border rounded p-2 mb-2"><strong>{{ day }} · {{ mark|title }}</strong><p>{{ subject }}</p>{{ remark }}</article>
+{% else %}<p>No matching finalized attendance records.</p>{% endfor %}
+{% else %}
+<h2 class="h4">Published results</h2>
+{% for row, context in rows %}<article class="border rounded p-3 mb-3">
+<h3 class="h5">{{ context.year }} · {{ context.term }}</h3>
+<p>Average {{ row.average }}% · Class rank {{ row.rank }} of {{ row.cohort_size }}</p>
+{% for subject, scores in details.get(row.id, []) %}<h4 class="h6">{{ subject.name_kh }} · {{ subject.name_en }} · {{ '%.2f'|format(subject.average) }}%</h4>
+<ul>{% for mark in scores %}<li>{{ mark.date }} · {{ mark.name }}: {{ mark.score }} / {{ mark.max_score }}</li>{% endfor %}</ul>{% endfor %}
+<a class="btn btn-primary" href="{{ url_for('portal.download_report', result_id=row.id, student_id=student.id) }}">Download PDF</a>
+<p>Sample / Demonstration report</p></article>{% else %}<p>No published results available.</p>{% endfor %}
+{% endif %}
+{% endblock %}

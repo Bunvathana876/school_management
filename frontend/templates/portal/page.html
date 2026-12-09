@@ -1,0 +1,199 @@
+{% extends "_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+{% block title %}{{ 'Student portal' if current_user.role == 'student' else 'Guardian portal' }} · SMS{% endblock %}
+{% block workspace_eyebrow %}{{ 'STUDENT PORTAL' if current_user.role == 'student' else 'GUARDIAN PORTAL' }}{% endblock %}
+{% block workspace_heading %}{{ 'My Academic Portal' if current_user.role == 'student' else 'Family & Child Portal' }}{% endblock %}
+{% block workspace_content %}
+
+{% if current_user.role == 'parent' %}
+<form method="get" class="child-switcher-bar">
+  <div class="form-group">
+    <label for="child" class="form-label">Child Switcher</label>
+    <select id="child" name="student_id" class="form-select">
+      {% for child in children %}
+      <option value="{{ child.id }}" {% if child.id == student.id %}selected{% endif %}>{{ child.full_name_kh }} · {{ child.student_code }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-primary" type="submit">View child</button>
+</form>
+{% endif %}
+
+<nav aria-label="Family portal" class="portal-tabs">
+  {% for name, endpoint, label in [
+    ('overview', 'overview', 'Overview'),
+    ('schedule', 'schedule_page', 'Weekly schedule'),
+    ('attendance', 'attendance_page', 'Attendance'),
+    ('reports', 'reports', 'Published results')
+  ] %}
+  <a class="portal-tab"
+     href="{{ url_for('portal.' ~ endpoint, student_id=student.id) }}"
+     {% if view == name %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<section class="student-banner" aria-labelledby="auth-heading">
+  <div>
+    <h2 id="auth-heading" class="h2 mb-1" lang="km">{{ student.full_name_kh }}</h2>
+    <p class="text-secondary mb-0">
+      {% if student.full_name_en %}{{ student.full_name_en }} · {% endif %}
+      <strong class="mono">{{ student.student_code }}</strong>
+    </p>
+  </div>
+  {% if view == 'overview' %}
+  <dl class="mb-0">
+    <dt>Class section</dt>
+    <dd>{{ (placement.ClassSection.name_kh or placement.ClassSection.code) if placement else 'No active placement' }}</dd>
+    <dt>Homeroom teacher</dt>
+    <dd>{{ placement.TeacherProfile.full_name_kh if placement and placement.TeacherProfile else 'Unassigned' }}</dd>
+  </dl>
+  {% endif %}
+</section>
+
+{% if view == 'overview' %}
+  {% if summary and summary.overall.rate is not none and summary.overall.rate < 80 %}
+  <div class="alert alert-danger" role="alert"><strong>Warning:</strong> attendance is below 80%.</div>
+  {% endif %}
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label"><span>Attendance Rate</span>{{ icon('check-square', 'icon-sm') }}</div>
+      <div class="stat-value">
+        {% if summary and summary.overall.rate is not none %}{{ summary.overall.rate }}%{% else %}Unavailable{% endif %}
+      </div>
+      <div class="stat-meta">Finalized held sessions only</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><span>Latest Exam Average</span>{{ icon('book', 'icon-sm') }}</div>
+      <div class="stat-value">
+        {% if exam %}{{ exam[1] }}%{% else %}—{% endif %}
+      </div>
+      <div class="stat-meta">
+        {% if exam %}{{ exam[0] }} (earned / possible points){% else %}No published exam available{% endif %}
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><span>Latest Published Term</span>{{ icon('award', 'icon-sm') }}</div>
+      <div class="stat-value">{{ rows[0][0].average ~ '%' if rows else '—' }}</div>
+      <div class="stat-meta">
+        {% if rows %}Grade {{ rows[0][0].letter_grade }} · Rank {{ rows[0][0].rank }} / {{ rows[0][0].cohort_size }}{% else %}No published result{% endif %}
+      </div>
+    </div>
+  </div>
+
+{% elif view == 'schedule' %}
+  <div class="section-heading">
+    <h2 class="h3 mb-0">This week’s schedule</h2>
+  </div>
+  {% for day, slot, subject, teacher, room in lessons %}
+  <article class="panel panel-compact mb-2">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+      <h3 class="h4 mb-0">{{ day.strftime('%A · %d %b') }}</h3>
+      <span class="badge badge-active mono">{{ slot.start_time.strftime('%H:%M') }}–{{ slot.end_time.strftime('%H:%M') }}</span>
+    </div>
+    <p class="mb-1"><strong lang="km">{{ subject.name_kh }}</strong> · {{ subject.name_en }}</p>
+    <p class="small text-secondary mb-0"><span lang="km">{{ teacher.full_name_kh }}</span> · {{ room.label }}</p>
+  </article>
+  {% else %}
+  <div class="empty-state">No scheduled lessons this week.</div>
+  {% endfor %}
+
+{% elif view == 'attendance' %}
+  <section class="panel">
+    <h2 class="h3">Attendance by subject</h2>
+    {% for subject in summary.subjects if summary %}
+    <article class="panel panel-compact mb-2">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h3 class="h4 mb-0"><span lang="km">{{ subject.name_kh }}</span> · {{ subject.name_en }}</h3>
+        <strong class="tabular">{{ subject.rate ~ '%' if subject.rate is not none else 'No finalized rate' }}</strong>
+      </div>
+      <p class="small text-secondary tabular mb-0 mt-1">
+        Present {{ subject.present }} · Late {{ subject.late }} · Absent {{ subject.absent }} · Excused {{ subject.excused }}
+      </p>
+    </article>
+    {% else %}
+    <p class="text-secondary mb-0">No attendance summary is available.</p>
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <h2 class="h3">Attendance history</h2>
+    <form method="get" class="child-switcher-bar mb-3">
+      <input type="hidden" name="student_id" value="{{ student.id }}">
+      {% if terms %}
+      <div class="form-group">
+        <label for="term" class="form-label">Term</label>
+        <select id="term" name="term_id" class="form-select">
+          {% for term in terms %}
+          <option value="{{ term.id }}" {% if term.id == selected_term.id %}selected{% endif %}>{{ term.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div class="form-group">
+        <label for="status" class="form-label">Status</label>
+        <select id="status" name="status" class="form-select">
+          {% for value in ['', 'absent', 'late', 'excused'] %}
+          <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ value|title or 'All exceptions' }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-outline-primary" type="submit">Filter</button>
+    </form>
+
+    {% for day, subject, mark, remark in history %}
+    <article class="panel panel-compact mb-2">
+      <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+        <strong class="tabular">{{ day }}</strong>
+        <span class="badge {{ 'badge-danger' if mark == 'absent' else 'badge-warning' }}">{{ mark|title }}</span>
+        <span>{{ subject }}</span>
+      </div>
+      {% if remark %}<p class="small text-secondary mb-0">{{ remark }}</p>{% endif %}
+    </article>
+    {% else %}
+    <p class="text-secondary mb-0">No matching finalized attendance records.</p>
+    {% endfor %}
+  </section>
+
+{% else %}
+  <div class="section-heading">
+    <h2 class="h3 mb-0">Published results</h2>
+  </div>
+  {% for row, context in rows %}
+  <article class="panel mb-3">
+    <div class="report-card-row mb-2">
+      <div>
+        <h3 class="h3 mb-1">{{ context.year }} · {{ context.term }}</h3>
+        <p class="mb-0 tabular">
+          Average <strong>{{ row.average }}%</strong> · Grade <strong>{{ row.letter_grade }}</strong> · Class rank <strong>{{ row.rank }} of {{ row.cohort_size }}</strong>
+        </p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('portal.download_report', result_id=row.id, student_id=student.id) }}">
+        {{ icon('download', 'icon-sm') }} Download PDF
+      </a>
+    </div>
+
+    {% for subject, scores in details.get(row.id, []) %}
+    <div class="panel panel-compact mt-2 mb-2">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h4 class="h4 mb-0"><span lang="km">{{ subject.name_kh }}</span> · {{ subject.name_en }}</h4>
+        <strong class="tabular">{{ '%.2f'|format(subject.average) }}%</strong>
+      </div>
+      <ul class="small text-secondary mb-0 mt-1">
+        {% for mark in scores %}
+        <li class="tabular">{{ mark.date }} · {{ mark.name }}: {{ mark.score }} / {{ mark.max_score }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+
+    <p class="small text-secondary mb-0 mt-2">Sample / Demonstration report</p>
+  </article>
+  {% else %}
+  <div class="empty-state">No published results available.</div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

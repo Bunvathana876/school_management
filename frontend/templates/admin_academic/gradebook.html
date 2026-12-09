@@ -1,0 +1,96 @@
+{% extends 'admin_academic/layout.html' %}
+{% block academic_content %}
+<section class="panel">
+  <div class="section-heading mb-1">
+    <div>
+      <h2 class="h3 mb-1"><span class="mono">{{ data.section.code }}</span> · <span lang="km">{{ data.subject.name_kh }}</span></h2>
+      <p class="text-secondary mb-0">
+        {{ data.book.status|title }} · Policy {{ data.policy.policy_version }}{% if data.policy.is_demo %} · Demonstration{% endif %}
+      </p>
+    </div>
+    <span class="badge {{ 'badge-success' if data.book.status == 'approved' else ('badge-active' if data.book.status == 'submitted' else ('badge-warning' if data.book.status == 'returned' else '')) }}">
+      {{ data.book.status|title }}
+    </span>
+  </div>
+
+  <nav class="assessment-tabs" aria-label="Assessments">
+    {% for e in data.exams %}
+    <a class="assessment-tab{% if e.id == exam.id %} is-active{% endif %}"
+       href="{{ url_for('admin_academic.gradebook', book_id=data.book.id, assessment=e.id) }}"
+       {% if e.id == exam.id %}aria-current="page"{% endif %}>
+      <span>{{ e.name }}</span>
+      <span class="small mono">({{ e.local_date }})</span>
+    </a>
+    {% endfor %}
+  </nav>
+
+  <h3 class="h4 mb-1">{{ exam.name }}</h3>
+  <p class="small text-secondary tabular mb-0">Maximum {{ exam.max_score }} · Weight {{ exam.weight }}%</p>
+</section>
+
+<section class="panel">
+  <p class="small text-secondary">Scroll horizontally on narrower screens to view all columns.</p>
+  <div class="table-responsive" tabindex="0" role="region" aria-label="Scrollable grading table">
+    <table class="table grading-summary-table">
+      <thead>
+        <tr>
+          <th scope="col">Student</th>
+          <th scope="col">Effective score</th>
+          <th scope="col">Review</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>
+            <strong class="mono">{{ row.cell.student.student_code }}</strong> · <span lang="km">{{ row.cell.student.full_name_kh }}</span>
+            {% if row.cell.student.full_name_en %}<br><span class="small text-secondary">{{ row.cell.student.full_name_en }}</span>{% endif %}
+          </td>
+          <td class="tabular">
+            <strong>{{ row.current.score if row.current.score is not none else row.current.status|title }}</strong>
+            {% if row.current.correction_id %}
+              <br><span class="badge badge-info mt-1">Amendment #{{ row.current.correction_id }}</span>
+              <details>
+                <summary>Preserved original score</summary>
+                <span class="small text-secondary">{{ row.original.score if row.original.score is not none else row.original.status }}</span>
+              </details>
+            {% endif %}
+          </td>
+          <td>
+            {% if row.original and data.book.status == 'submitted' and data.term.status == 'open' %}
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.grade_correction', score_id=row.original.id) }}">
+              Prepare grade override
+            </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-secondary">No eligible students on this date.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if data.book.status == 'submitted' %}
+<section class="panel form-panel">
+  <h3 class="h4">Review all assessments</h3>
+  <p class="text-secondary">Approval covers the entire gradebook across every assessment tab. Missing or unresolved scores block approval. Returning requires a reason; gradebooks with applied amendments cannot revert to editable draft.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.operation.label(class_='form-label') }}
+      {{ form.operation(class_='form-select grading-select') }}
+    </div>
+    <div class="form-group">
+      {{ form.reason.label(class_='form-label') }}
+      {{ form.reason(class_='form-control') }}
+    </div>
+    {% for field in form %}
+      {% for error in field.errors %}<p class="text-danger">{{ error }}</p>{% endfor %}
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Save gradebook review</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

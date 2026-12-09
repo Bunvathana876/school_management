@@ -1,0 +1,69 @@
+{% extends 'admin_super/layout.html' %}
+{% from '_icons.html' import icon %}
+{% block page_title %}Super Admin Dashboard{% endblock %}
+{% block admin_heading %}Identity &amp; Security Overview{% endblock %}
+{% block admin_content %}
+{% if ui_metrics %}
+<div class="stats-grid" aria-label="Account and security statistics">
+  <div class="stat-card">
+    <div class="stat-label"><span>Total Accounts</span>{{ icon('users', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ui_metrics.total_users }}</div>
+    <div class="stat-meta">{{ ui_metrics.active_users }} active · {{ ui_metrics.inactive_users }} inactive</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><span>MFA Enrolled</span>{{ icon('shield', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ui_metrics.mfa_users }}</div>
+    <div class="stat-meta">Required for all admin roles</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><span>Pending First Sign-In</span>{{ icon('key', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ui_metrics.pending_password_users }}</div>
+    <div class="stat-meta">Must set password on login</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><span>Audit Events</span>{{ icon('file-text', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ui_metrics.audit_total }}</div>
+    <div class="stat-meta">{{ ui_metrics.security_alerts }} denied / failed auth events</div>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="section-heading">
+    <div>
+      <h2 class="h3">Accounts by Role</h2>
+      <p class="small text-secondary mb-0">Live account distribution from PostgreSQL. Academic profiles are managed separately by Academic Administrators.</p>
+    </div>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('admin_super.create_user') }}">{{ icon('user-plus', 'icon-sm') }} Create user</a>
+  </div>
+  <div class="role-breakdown-list">
+    {% for r_key, r_label in [('super_admin', 'Super Admin'), ('academic_admin', 'Academic Admin'), ('teacher', 'Teacher'), ('student', 'Student'), ('parent', 'Parent')] %}
+    <a class="role-breakdown-item" href="{{ url_for('admin_super.users', role=r_key) }}">
+      <span>{{ r_label }}</span>
+      <strong class="tabular">{{ ui_metrics.role_counts.get(r_key, 0) }}</strong>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="cards-grid-2">
+  <section class="panel">
+    <p class="eyebrow">ACCOUNT ADMINISTRATION</p>
+    <h2 class="h3">Manage school access</h2>
+    <p class="text-secondary">Provision user accounts, update roles or active status, and issue one-time temporary passwords after step-up verification.</p>
+    <div class="action-row mt-3">
+      <a class="btn btn-primary" href="{{ url_for('admin_super.users') }}">{{ icon('users', 'icon-sm') }} Manage users</a>
+      <a class="btn btn-secondary" href="{{ url_for('admin_super.create_user') }}">{{ icon('plus', 'icon-sm') }} New account</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <p class="eyebrow">SECURITY HISTORY</p>
+    <h2 class="h3">Review recorded activity</h2>
+    <p class="text-secondary">Inspect the immutable, redacted audit trail across authentication, authorization denials, and account lifecycle events.</p>
+    <div class="action-row mt-3">
+      <a class="btn btn-outline-primary" href="{{ url_for('admin_super.audit_logs') }}">{{ icon('shield', 'icon-sm') }} View audit logs</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

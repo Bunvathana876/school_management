@@ -1,0 +1,101 @@
+/* Grading Policies, Assessment Tabs & Responsive Gradebook Entry */
+
+.assessment-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.assessment-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 40px;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--gray-bg);
+  color: var(--navy);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.assessment-tab:hover {
+  border-color: var(--blue);
+  background: var(--blue-subtle);
+  text-decoration: none;
+}
+
+.assessment-tab.is-active,
+.assessment-tab[aria-current="page"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--white);
+}
+
+.policy-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block: 0.65rem;
+}
+
+.policy-band-chip {
+  padding: 0.25rem 0.6rem;
+  background: var(--gray-bg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.grade-entry-table .form-control,
+.grade-entry-table .form-select {
+  min-inline-size: 7rem;
+  min-block-size: 42px;
+}
+
+.grade-entry-table td:first-child {
+  min-inline-size: 13rem;
+}
+
+@container (width < 580px) {
+  .grade-entry-table,
+  .grade-entry-table tbody,
+  .grade-entry-table tr,
+  .grade-entry-table td {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .grade-entry-table thead {
+    display: none;
+  }
+
+  .grade-entry-table tr {
+    margin-block-end: 0.85rem;
+    padding: 0.85rem;
+    border-block-end: 1px solid var(--border-default);
+  }
+
+  .grade-entry-table td {
+    border: 0;
+    padding: 0.35rem 0;
+  }
+
+  .grade-entry-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-block-end: 0.25rem;
+  }
+}
+
+.grading-summary-table {
+  min-inline-size: 38rem;
+}

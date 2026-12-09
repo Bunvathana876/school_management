@@ -1,0 +1,11 @@
+{% extends 'admin_super/layout.html' %}
+{% block page_title %}Account updated{% endblock %}
+{% block admin_content %}
+<section class="panel form-panel"><h2 class="h3">Account updated</h2><p>Account: <strong>{{ result.user_code }}</strong></p>
+{% if result.temporary_password %}
+<div class="alert alert-warning">Shown once. Deliver this privately to the verified account holder using your school's approved method.</div>
+<dl><dt>Sign-in identifier</dt><dd>{{ result.login_normalized }}</dd><dt>Temporary password</dt><dd><code id="temporary-password" class="temporary-password">{{ result.temporary_password }}</code></dd></dl>
+<p>This password expires after 24 hours and works once at sign-in. The account holder must then choose a new password. If delivery fails or this page is lost, issue a new reset.</p>
+{% else %}<p>The confirmed changes have been saved.</p>{% endif %}
+<a class="btn btn-primary" href="{{ url_for('admin_super.users') }}">Return to users</a></section>
+{% endblock %}

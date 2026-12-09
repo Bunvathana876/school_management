@@ -1,0 +1,81 @@
+{% extends 'admin_academic/layout.html' %}
+{% from '_icons.html' import icon %}
+{% block academic_content %}
+{% if ui_metrics %}
+<div class="stats-grid" aria-label="Academic operations overview">
+  <div class="stat-card">
+    <div class="stat-label"><span>Active Enrollments</span>{{ icon('users', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ui_metrics.active_enrollments }}</div>
+    <div class="stat-meta">{{ ui_metrics.students_count }} student profiles · {{ ui_metrics.teachers_count }} teachers</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><span>Guardian Links</span>{{ icon('shield', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ui_metrics.links_total }}</div>
+    <div class="stat-meta">{{ ui_metrics.links_pending }} pending verification</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><span>Timetable &amp; Attendance</span>{{ icon('calendar', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ui_metrics.slots_count }}</div>
+    <div class="stat-meta">{{ ui_metrics.attendance_total }} sessions ({{ ui_metrics.attendance_drafts }} drafts)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><span>Gradebooks &amp; Reports</span>{{ icon('award', 'icon-sm') }}</div>
+    <div class="stat-value">{{ ui_metrics.gradebooks_submitted }}</div>
+    <div class="stat-meta">awaiting review ({{ ui_metrics.gradebooks_total }} books · {{ ui_metrics.published_reports }} reports)</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="section-heading">
+  <div>
+    <h2 class="h3">Academic Setup Catalogs</h2>
+    <p class="text-secondary mb-0">Configure academic calendars, grade curricula, subjects, classrooms, and K–12 class sections.</p>
+  </div>
+</div>
+
+<div class="setup-grid">
+  {% for key, spec in resources.items() %}
+  <a class="setup-card" href="{{ url_for('admin_academic.directory', resource=key) }}">
+    <div class="setup-card-top">
+      <span class="setup-card-title">{{ spec[1] }}</span>
+      {% if ui_metrics and ui_metrics.resource_counts is defined %}
+      <span class="setup-card-count">{{ ui_metrics.resource_counts.get(key, 0) }}</span>
+      {% endif %}
+    </div>
+    <span class="small text-secondary">Manage {{ spec[1].lower() }} →</span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="cards-grid-2">
+  <section class="panel">
+    <p class="eyebrow">PROFILES &amp; ONBOARDING</p>
+    <h2 class="h3">School profiles</h2>
+    <p class="text-secondary">Register student, teacher, and guardian profiles before class placement, teaching assignment, or guardian linking. Login accounts are provisioned separately by Super Administrators.</p>
+    <div class="action-row mt-3">
+      {% for kind in ['students', 'teachers', 'guardians'] %}
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_academic.register_profile', kind=kind) }}">
+        {{ icon('plus', 'icon-sm') }} Register {{ kind[:-1] }}
+      </a>
+      {% endfor %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.import_upload') }}">
+        {{ icon('upload', 'icon-sm') }} CSV bulk import
+      </a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <p class="eyebrow">FAMILY ACCESS &amp; ACADEMIC WORKFLOWS</p>
+    <h2 class="h3">Guardian authority &amp; term operations</h2>
+    <p class="text-secondary">Verify guardian relationships (step-up required), schedule lessons, review attendance and submitted gradebooks, or publish completed term reports.</p>
+    <div class="action-row mt-3">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin_academic.parent_links') }}">Review guardian access</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.timetable') }}">Timetable</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.gradebooks') }}">Gradebooks</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.publications') }}">Publications</a>
+    </div>
+  </section>
+</div>
+
+<p class="small text-secondary mb-0">Short-course calendars can be configured under Terms &amp; calendars. Live short-course enrollment and grading remain deferred in this backend stage.</p>
+{% endblock %}

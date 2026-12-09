@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block body_shell %}
+<header class="public-topbar">
+  <div class="public-topbar-inner">
+    <div class="brand-mark">
+      <span class="brand-badge" aria-hidden="true">SMS</span>
+      <span class="brand-text">
+        <span>School Management System</span>
+        <small lang="km">ប្រព័ន្ធគ្រប់គ្រងសាលារៀន</small>
+      </span>
+    </div>
+    {% if g.sms_identity is defined %}
+    <span class="badge badge-info">{{ g.sms_identity.user.user_code }}</span>
+    {% endif %}
+  </div>
+</header>
+<main id="main-content" class="auth-stage" tabindex="-1">
+  <div class="auth-container">
+    <section class="auth-card" aria-labelledby="auth-heading">
+      <div class="auth-card-banner">
+        <p class="auth-eyebrow">SCHOOL MANAGEMENT SYSTEM</p>
+        <p class="auth-banner-kh" lang="km">ប្រព័ន្ធគ្រប់គ្រងការសិក្សា និងរដ្ឋបាលសាលារៀន</p>
+      </div>
+      <div class="auth-card-body">
+        {% block auth_content %}{% endblock %}
+      </div>
+    </section>
+
+    {% if g.sms_identity is defined %}
+    <nav class="auth-actions" aria-label="Account navigation">
+      {% if g.sms_identity.phase == 'full' %}
+      <a class="btn btn-secondary" href="{{ url_for('auth.dashboard') }}">Return to workspace</a>
+      {% endif %}
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-secondary" type="submit">Sign out</button>
+      </form>
+    </nav>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

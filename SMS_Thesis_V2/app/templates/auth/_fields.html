@@ -1,0 +1,12 @@
+{% macro field(input, autocomplete='off', code=false) %}
+<div class="mb-3">
+  {{ input.label(class='form-label') }}
+  {% if code %}
+    {{ input(class='form-control', autocomplete='one-time-code', inputmode='numeric', pattern='[0-9]{6}', maxlength=6, value='', aria_describedby=input.id ~ '-errors') }}
+  {% else %}
+    {{ input(class='form-control', autocomplete=autocomplete, aria_describedby=input.id ~ '-errors') }}
+  {% endif %}
+  <div id="{{ input.id }}-errors" class="field-errors">{% for error in input.errors %}<p>{{ error }}</p>{% endfor %}</div>
+</div>
+{% endmacro %}
+{% macro failure(error) %}{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}{% endmacro %}

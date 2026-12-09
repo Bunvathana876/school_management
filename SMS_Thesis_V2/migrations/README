@@ -1,0 +1,10 @@
+Stage 2 and Stage 3A architecture-aligned PostgreSQL migrations.
+
+Use flask --app 'app:create_app' db upgrade with a separately injected
+SMS_MIGRATION_DATABASE_URL for sms_owner; DATABASE_URL remains sms_app_user.
+See docs/STAGE_2_MODELS.md and docs/STAGE_3A_SECURITY.md for setup, policy, tests
+and downgrade limits. Revision 0002 adds server sessions and preserves 0001 data.
+
+Revision SQL assets in migrations/sql are immutable parts of their revision.
+Do not substitute a future operational script or live ORM metadata in a revision.
+Downgrade refuses any populated domain table; use a reviewed forward repair.

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/* Local Khmer font (OFL, copied with its license into public/fonts). */
+@font-face {
+  font-family: "Noto Sans Khmer";
+  src: url("/fonts/NotoSansKhmer-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Khmer";
+  src: url("/fonts/NotoSansKhmer-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/*
+ * Four site colors only. Green, red and amber are reserved for status.
+ * Navy #0F172A · Blue #2563EB · White #FFFFFF · Light Gray #F1F5F9
+ */
+@theme {
+  --color-navy: #0f172a;
+  --color-brand: #2563eb;
+  --color-shell: #f1f5f9;
+
+  --color-line: #e2e8f0;
+  --color-muted: #475569;
+
+  --color-ok: #15803d;
+  --color-warn: #b45309;
+  --color-bad: #b91c1c;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-khmer: "Noto Sans Khmer", var(--font-sans);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-shell);
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+}
+
+/* Khmer text needs more line height than Latin to stay readable. */
+:lang(km) {
+  font-family: var(--font-khmer);
+  line-height: 1.85;
+}
+
+/* Visible keyboard focus everywhere; never removed. */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

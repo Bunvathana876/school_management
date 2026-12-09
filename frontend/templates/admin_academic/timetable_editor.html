@@ -1,0 +1,44 @@
+{% extends 'admin_academic/layout.html' %}
+{% from 'admin_super/_forms.html' import field %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/schedule.css') }}">
+{% endblock %}
+{% block academic_content %}
+<div class="section-heading">
+  <h2 class="h3 mb-0">{{ 'Revise future lessons' if old else 'Add a weekly lesson' }}</h2>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_academic.assignments') }}">Teaching assignments</a>
+</div>
+
+<section class="panel form-panel">
+  <p class="text-secondary">Use Phnom Penh local times. New or revised lessons take effect after today, and conflicts are checked across class, teacher, and classroom schedules.</p>
+  {% if old %}
+  <p class="small text-secondary tabular">
+    Slot #{{ old.id }} · {{ old.start_date }}–{{ old.end_exclusive|last_included_date }}. A dated revision replaces future occurrences while preserving historical records.
+  </p>
+  {% else %}
+  <p class="small text-secondary">
+    If the teacher or class subject does not appear below, <a href="{{ url_for('admin_academic.assignment_new') }}">create a dated teaching assignment</a> first.
+  </p>
+  {% endif %}
+
+  <form method="post" data-schedule-form>
+    {{ form.hidden_tag() }}
+    {{ form.expected_version(type='hidden') }}
+    {% for input in form if input.name not in ['csrf_token', 'expected_version', 'check', 'submit'] %}
+      {{ field(input) }}
+    {% endfor %}
+
+    <div id="schedule-feedback" class="schedule-feedback{% if message %} alert alert-success{% endif %}" role="status" aria-live="polite">
+      {{ message or 'Complete the fields to check conflicts automatically, or use Check conflicts.' }}
+    </div>
+
+    <div class="action-row">
+      {{ form.check(class='btn btn-outline-primary') }}
+      {{ form.submit(class='btn btn-primary') }}
+      <a class="btn btn-link" href="{{ url_for('admin_academic.timetable') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+<script src="{{ url_for('static', filename='js/schedule.js') }}" defer></script>
+{% endblock %}

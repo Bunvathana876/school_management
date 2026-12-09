@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}404 · Page not found{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="eyebrow">HTTP 404</p>
+  <h1>404 · Page not found</h1>
+  <p>The requested page or record is unavailable.</p>
+  <p lang="km" class="text-secondary small">រកមិនឃើញទំព័រដែលបានស្នើសុំទេ។</p>
+  <div class="action-row mt-3">
+    <a class="btn btn-primary" href="{{ request.script_root }}/dashboard">Go to workspace</a>
+    <a class="btn btn-secondary" href="{{ request.script_root }}/login">Sign in</a>
+  </div>
+</section>
+{% endblock %}
