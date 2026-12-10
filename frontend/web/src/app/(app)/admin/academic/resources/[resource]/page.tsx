@@ -47,6 +47,14 @@ const HEADERS: Record<string, string> = {
 
 const NUMERIC = new Set(["capacity", "ordinal", "max_students", "curriculum_version"]);
 const KHMER = new Set(["name_kh"]);
+const LABELS: Record<string, string> = {
+  academic_year_id: "academic_year_label",
+  grade_level_id: "grade_level_label",
+  term_id: "term_label",
+  curriculum_id: "curriculum_label",
+  homeroom_teacher_id: "homeroom_teacher_label",
+  default_room_id: "default_room_label",
+};
 
 export async function generateMetadata({
   params,
@@ -91,6 +99,10 @@ export default async function ResourcePageView({
     const raw = row[field];
     if (raw === null || raw === undefined || raw === "") {
       return <span className="text-muted">—</span>;
+    }
+    const label = LABELS[field] && row[LABELS[field]];
+    if (label) {
+      return <span lang={field === "homeroom_teacher_id" ? "km" : undefined}>{String(label)}</span>;
     }
     if (typeof raw === "boolean") {
       return raw ? <Badge tone="ok">Yes</Badge> : <Badge tone="neutral">No</Badge>;

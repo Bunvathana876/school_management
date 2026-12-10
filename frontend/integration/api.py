@@ -207,18 +207,92 @@ def academic_resource(resource):
     model, title, fields, _ = academic.RESOURCES[resource]
     page = page_arg()
     rows, total = academic.list_resource(resource, page=page, q=text_arg("q"))
+    labels = resource_labels(resource, rows)
     return jsonify(
         resource=resource,
         title=title,
         fields=list(fields),
         rows=[
-            {"id": row.id, **{key: iso(getattr(row, key)) for key in fields}}
+            {
+                "id": row.id,
+                **{key: iso(getattr(row, key)) for key in fields},
+                **{
+                    key: values.get(getattr(row, key.removesuffix("_label") + "_id"))
+                    for key, values in labels.items()
+                },
+            }
             for row in rows
         ],
         total=total,
         page=page,
         pages=pages(total),
     )
+
+
+def resource_labels(resource, rows):
+    """Resolve only the references on this page for academic-admin display."""
+    if not rows or resource not in {"terms", "curricula", "classes"}:
+        return {}
+
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from app.extensions import db
+    from app.models import AcademicYear, Classroom, Curriculum, GradeLevel, TeacherProfile, Term
+
+    def ids(field):
+        return {getattr(row, field) for row in rows if getattr(row, field) is not None}
+
+    with Session(db.engine) as store:
+        if resource == "terms":
+            return {
+                "academic_year_label": dict(
+                    store.execute(
+                        select(AcademicYear.id, AcademicYear.name).where(
+                            AcademicYear.id.in_(ids("academic_year_id"))
+                        )
+                    ).all()
+                )
+            }
+        if resource == "curricula":
+            return {
+                "grade_level_label": dict(
+                    store.execute(
+                        select(GradeLevel.id, GradeLevel.name_en).where(
+                            GradeLevel.id.in_(ids("grade_level_id"))
+                        )
+                    ).all()
+                )
+            }
+
+        curriculum_rows = store.execute(
+            select(Curriculum.id, GradeLevel.code, Curriculum.stream, Curriculum.curriculum_version)
+            .join(GradeLevel, GradeLevel.id == Curriculum.grade_level_id)
+            .where(Curriculum.id.in_(ids("curriculum_id")))
+        ).all()
+        return {
+            "term_label": dict(
+                store.execute(select(Term.id, Term.name).where(Term.id.in_(ids("term_id")))).all()
+            ),
+            "curriculum_label": {
+                id: f"{grade} · {stream.replace('_', ' ')} · v{version}"
+                for id, grade, stream, version in curriculum_rows
+            },
+            "homeroom_teacher_label": dict(
+                store.execute(
+                    select(TeacherProfile.id, TeacherProfile.full_name_kh).where(
+                        TeacherProfile.id.in_(ids("homeroom_teacher_id"))
+                    )
+                ).all()
+            ),
+            "default_room_label": dict(
+                store.execute(
+                    select(Classroom.id, Classroom.room_code).where(
+                        Classroom.id.in_(ids("default_room_id"))
+                    )
+                ).all()
+            ),
+        }
 
 
 @bp.get("/admin/academic/parent-links")

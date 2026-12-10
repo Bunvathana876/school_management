@@ -211,6 +211,26 @@ def test_unknown_academic_resource_is_denied(clients):
     assert clients["ACA-001"].get("/api/admin/academic/resources/users").status_code == 403
 
 
+def test_academic_directories_include_reference_labels(clients):
+    client = clients["ACA-001"]
+    for resource, references in {
+        "terms": {"academic_year_id": "academic_year_label"},
+        "curricula": {"grade_level_id": "grade_level_label"},
+        "classes": {
+            "term_id": "term_label",
+            "curriculum_id": "curriculum_label",
+            "homeroom_teacher_id": "homeroom_teacher_label",
+            "default_room_id": "default_room_label",
+        },
+    }.items():
+        rows = client.get(f"/api/admin/academic/resources/{resource}").get_json()["rows"]
+        assert rows, resource
+        for row in rows:
+            for id_field, label_field in references.items():
+                if row[id_field] is not None:
+                    assert isinstance(row[label_field], str) and row[label_field].strip()
+
+
 def test_student_sees_only_their_own_report(clients):
     rows = clients["STU-001"].get("/api/portal/reports").get_json()["rows"]
     assert {row["student_code"] for row in rows} == {"STU-P01"}
