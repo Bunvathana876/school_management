@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
@@ -127,7 +127,16 @@ export function AppShell({
   user: SessionUser;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const navigationDialog = useRef<HTMLDialogElement>(null);
+  const closeNavigation = () => navigationDialog.current?.close();
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) navigationDialog.current?.close();
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
   // Highlighting follows the live URL, so it stays correct on client navigation.
   const nav = navigationFor(user.role, usePathname());
 
@@ -171,8 +180,10 @@ export function AppShell({
       <header className="flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 lg:hidden">
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => navigationDialog.current?.showModal()}
           aria-label="Open navigation"
+          aria-haspopup="dialog"
+          aria-controls="mobile-navigation"
           className="rounded-md border border-line p-2 text-navy"
         >
           <Menu className="size-5" aria-hidden />
@@ -198,36 +209,36 @@ export function AppShell({
         {identity}
       </aside>
 
-      {/* Mobile drawer */}
-      {open ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            aria-label="Close navigation"
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-navy/50"
-          />
-          <div className="absolute inset-y-0 left-0 flex w-72 flex-col justify-between overflow-y-auto bg-navy">
-            <div>
-              <div className="flex items-center justify-between border-b border-white/10 pr-2">
-                <div className="flex-1">{brand}</div>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close navigation"
-                  className="rounded-md p-2 text-white/70"
-                >
-                  <X className="size-5" aria-hidden />
-                </button>
-              </div>
-              <div className="px-2 py-4">
-                <NavLinks nav={nav} onNavigate={() => setOpen(false)} />
-              </div>
+      <dialog
+        ref={navigationDialog}
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeNavigation();
+        }}
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-navy/50 lg:hidden"
+      >
+        <div className="flex h-full w-72 max-w-[85vw] flex-col justify-between overflow-y-auto bg-navy">
+          <div>
+            <div className="flex items-center justify-between border-b border-white/10 pr-2">
+              <div className="flex-1">{brand}</div>
+              <button
+                type="button"
+                onClick={closeNavigation}
+                aria-label="Close navigation"
+                autoFocus
+                className="rounded-md p-2 text-white/70"
+              >
+                <X className="size-5" aria-hidden />
+              </button>
             </div>
-            {identity}
+            <div className="px-2 py-4">
+              <NavLinks nav={nav} onNavigate={closeNavigation} />
+            </div>
           </div>
+          {identity}
         </div>
-      ) : null}
+      </dialog>
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:px-8">{children}</main>
     </div>

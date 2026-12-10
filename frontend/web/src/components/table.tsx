@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Readable data table. Scrolls horizontally on phones instead of squashing. */
+/** The same records render as labeled cards on phones and a table on larger screens. */
 export function DataTable<T>({
   columns,
   rows,
@@ -20,41 +20,61 @@ export function DataTable<T>({
     );
   }
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-white">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-line bg-shell/60 text-left">
-            {columns.map((column) => (
-              <th
-                key={column.header}
-                scope="col"
-                className={`px-4 py-2.5 font-semibold whitespace-nowrap text-navy ${
-                  column.numeric ? "text-right" : ""
-                }`}
-              >
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-b border-line last:border-0">
+    <>
+      <ul className="space-y-3 md:hidden">
+        {rows.map((row) => (
+          <li key={rowKey(row)} className="rounded-lg border border-line bg-white p-4">
+            <dl className="space-y-2 text-sm">
               {columns.map((column) => (
-                <td
+                <div key={column.header} className="flex items-start justify-between gap-4">
+                  <dt className="shrink-0 text-muted">{column.header}</dt>
+                  <dd
+                    className={`min-w-0 text-right break-words ${column.numeric ? "tabular-nums" : ""}`}
+                  >
+                    {column.cell(row)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-lg border border-line bg-white md:block">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-line bg-shell/60 text-left">
+              {columns.map((column) => (
+                <th
                   key={column.header}
-                  className={`px-4 py-2.5 align-middle ${
-                    column.numeric ? "text-right tabular-nums" : ""
+                  scope="col"
+                  className={`px-4 py-2.5 font-semibold whitespace-nowrap text-navy ${
+                    column.numeric ? "text-right" : ""
                   }`}
                 >
-                  {column.cell(row)}
-                </td>
+                  {column.header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={rowKey(row)} className="border-b border-line last:border-0">
+                {columns.map((column) => (
+                  <td
+                    key={column.header}
+                    className={`px-4 py-2.5 align-middle ${
+                      column.numeric ? "text-right tabular-nums" : ""
+                    }`}
+                  >
+                    {column.cell(row)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 

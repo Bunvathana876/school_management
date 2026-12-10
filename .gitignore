@@ -34,3 +34,4 @@ credentials.json
 *.key
 .pgpass
 .playwright-mcp/
+.playwright-cli/
