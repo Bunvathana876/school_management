@@ -1,9 +1,13 @@
+import { getTranslator } from "@/lib/locale";
 import type { Metadata } from "next";
 import { apiGet } from "@/lib/api";
 import { Card, PageHeader, Stat } from "@/components/ui";
 import type { AcademicMetrics } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Academic Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { tr } = await getTranslator();
+  return { title: tr("Academic Admin") };
+}
 
 const CATALOGS: { key: string; label: string }[] = [
   { key: "years", label: "Academic years" },
@@ -16,51 +20,53 @@ const CATALOGS: { key: string; label: string }[] = [
 ];
 
 export default async function AcademicDashboard() {
+  const { locale, tr } = await getTranslator();
   const m = await apiGet<AcademicMetrics>("/admin/academic/metrics");
   return (
     <>
       <PageHeader
-        title="Academic operations"
+        locale={locale}
+        title={tr("Academic operations")}
         titleKh="ប្រតិបត្តិការសិក្សា"
-        description="Review work that needs attention, then browse school records."
+        description={tr("Review work that needs attention, then browse school records.")}
       />
 
       <section aria-labelledby="attention-title" className="mb-6">
         <h2 id="attention-title" className="mb-3 text-base font-semibold">
-          Needs attention
+          {tr("Needs attention")}
         </h2>
         <div className="grid gap-3 md:grid-cols-3">
           <Task
             count={m.gradebooks_submitted}
-            label="Gradebooks awaiting review"
+            label={tr("Gradebooks awaiting review")}
             href="/admin/academic/gradebooks"
-            action="Review gradebooks"
+            action={tr("Review gradebooks")}
           />
           <Task
             count={m.attendance_drafts}
-            label="Attendance drafts"
+            label={tr("Attendance drafts")}
             href="/admin/academic/attendance"
-            action="View attendance"
+            action={tr("View attendance")}
           />
           <Task
             count={m.links_pending}
-            label="Pending parent links"
+            label={tr("Pending parent links")}
             href="/admin/academic/parent-links"
-            action="Review parent links"
+            action={tr("Review parent links")}
           />
         </div>
       </section>
 
-      <h2 className="mb-3 text-base font-semibold">School overview</h2>
+      <h2 className="mb-3 text-base font-semibold">{tr("School overview")}</h2>
       <dl className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Students" value={m.students_count} />
-        <Stat label="Teachers" value={m.teachers_count} />
-        <Stat label="Guardians" value={m.guardians_count} />
-        <Stat label="Active enrollments" value={m.active_enrollments} />
+        <Stat label={tr("Students")} value={m.students_count} />
+        <Stat label={tr("Teachers")} value={m.teachers_count} />
+        <Stat label={tr("Guardians")} value={m.guardians_count} />
+        <Stat label={tr("Active enrollments")} value={m.active_enrollments} />
       </dl>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Catalogs">
+        <Card title={tr("Catalogs")}>
           <dl className="divide-y divide-line">
             {CATALOGS.map((item) => (
               <div key={item.key} className="flex justify-between py-2 text-sm">
@@ -69,7 +75,7 @@ export default async function AcademicDashboard() {
                     href={`/admin/academic/resources/${item.key}`}
                     className="text-brand hover:underline"
                   >
-                    {item.label}
+                    {tr(item.label)}
                   </a>
                 </dt>
                 <dd className="font-medium tabular-nums">
@@ -80,19 +86,19 @@ export default async function AcademicDashboard() {
           </dl>
         </Card>
 
-        <Card title="Scheduling & attendance">
+        <Card title={tr("Scheduling & attendance")}>
           <dl className="space-y-2 text-sm">
-            <Row label="Active teaching assignments" value={m.assignments_count} />
-            <Row label="Active timetable slots" value={m.slots_count} />
-            <Row label="Attendance sessions" value={m.attendance_total} />
-            <Row label="Gradebooks" value={m.gradebooks_total} />
-            <Row label="Published report cards" value={m.published_reports} />
+            <Row label={tr("Active teaching assignments")} value={m.assignments_count} />
+            <Row label={tr("Active timetable slots")} value={m.slots_count} />
+            <Row label={tr("Attendance sessions")} value={m.attendance_total} />
+            <Row label={tr("Gradebooks")} value={m.gradebooks_total} />
+            <Row label={tr("Published report cards")} value={m.published_reports} />
           </dl>
           <a
             href="/admin/academic/publications"
             className="mt-3 inline-block text-sm text-brand underline"
           >
-            Publication workflow →
+            {tr("Publication workflow")} →
           </a>
         </Card>
       </div>

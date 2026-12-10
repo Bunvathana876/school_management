@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/locale";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ApiError, apiGetRaw } from "@/lib/api";
@@ -6,15 +7,15 @@ import { ActionLink, Badge, PageHeader, QuietLink, statusTone } from "@/componen
 import type { ResourcePage } from "@/lib/types";
 
 /** Catalogs the JSON layer exposes; anything else is not a directory. */
-const RESOURCES = new Set([
-  "years",
-  "terms",
-  "grades",
-  "curricula",
-  "subjects",
-  "classrooms",
-  "classes",
-]);
+const RESOURCE_TITLES: Record<string, string> = {
+  years: "Academic years",
+  terms: "Terms & calendars",
+  grades: "Grade levels",
+  curricula: "Curriculum versions",
+  subjects: "Subjects",
+  classrooms: "Classrooms",
+  classes: "Class sections",
+};
 
 const HEADERS: Record<string, string> = {
   code: "Code",
@@ -39,7 +40,7 @@ const HEADERS: Record<string, string> = {
   academic_year_id: "Year",
   term_id: "Term",
   curriculum_id: "Curriculum",
-  grade_level_id: "Grade",
+  grade_level_id: "Grade level",
   homeroom_teacher_id: "Homeroom",
   default_room_id: "Room",
   max_students: "Capacity",
@@ -62,7 +63,8 @@ export async function generateMetadata({
   params: Promise<{ resource: string }>;
 }): Promise<Metadata> {
   const { resource } = await params;
-  return { title: resource.charAt(0).toUpperCase() + resource.slice(1) };
+  const { tr } = await getTranslator();
+  return { title: tr(RESOURCE_TITLES[resource] ?? resource) };
 }
 
 export default async function ResourcePageView({
@@ -72,8 +74,9 @@ export default async function ResourcePageView({
   params: Promise<{ resource: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const { locale, tr } = await getTranslator();
   const { resource } = await params;
-  if (!RESOURCES.has(resource)) notFound();
+  if (!RESOURCE_TITLES[resource]) notFound();
 
   const query = await searchParams;
   const q = typeof query.q === "string" ? query.q : "";
@@ -105,24 +108,27 @@ export default async function ResourcePageView({
       return <span lang={field === "homeroom_teacher_id" ? "km" : undefined}>{String(label)}</span>;
     }
     if (typeof raw === "boolean") {
-      return raw ? <Badge tone="ok">Yes</Badge> : <Badge tone="neutral">No</Badge>;
+      return raw ? <Badge tone="ok">{tr("Yes")}</Badge> : <Badge tone="neutral">{tr("No")}</Badge>;
     }
     if (field === "status") {
-      return <Badge tone={statusTone(String(raw))}>{String(raw)}</Badge>;
+      return <Badge tone={statusTone(String(raw))}>{tr(String(raw))}</Badge>;
     }
     if (KHMER.has(field)) {
       return <span lang="km">{String(raw)}</span>;
     }
-    return String(raw);
+    return ["education_level", "stream", "program_type"].includes(field)
+      ? tr(String(raw))
+      : String(raw);
   };
 
   return (
     <>
       <PageHeader
-        title={data.title}
-        description="Creating and editing records opens the original validated server form."
+        locale={locale}
+        title={tr(data.title)}
+        description={tr("Creating and editing records opens the original validated server form.")}
       >
-        <ActionLink href={`/admin/academic/${resource}/new`}>Add record</ActionLink>
+        <ActionLink href={`/admin/academic/${resource}/new`}>{tr("Add record")}</ActionLink>
       </PageHeader>
 
       <form
@@ -130,7 +136,7 @@ export default async function ResourcePageView({
         action={`/admin/academic/resources/${resource}`}
       >
         <label className="text-sm">
-          <span className="mb-1 block text-muted">Search</span>
+          <span className="mb-1 block text-muted">{tr("Search")}</span>
           <input
             name="q"
             defaultValue={q}
@@ -142,31 +148,32 @@ export default async function ResourcePageView({
           type="submit"
           className="h-9 rounded-md bg-navy px-3 text-sm font-medium text-white"
         >
-          Search
+          {tr("Search")}
         </button>
       </form>
 
       <DataTable
         rows={data.rows}
         rowKey={(row) => String(row.id)}
-        empty={`No ${data.title.toLowerCase()} recorded yet.`}
+        empty={locale === "km" ? tr("No school records recorded yet.") : `No ${data.title.toLowerCase()} recorded yet.`}
         columns={[
           ...data.fields.map((field) => ({
-            header: HEADERS[field] ?? field.replace(/_/g, " "),
+            header: tr(HEADERS[field] ?? field.replace(/_/g, " ")),
             numeric: NUMERIC.has(field),
             cell: (row: Record<string, unknown>) => value(row, field),
           })),
           {
-            header: "Manage",
+            header: tr("Manage"),
             cell: (row: Record<string, unknown>) => (
               <QuietLink href={`/admin/academic/${resource}/${row.id}/edit`}>
-                Edit
+                {tr("Edit")}
               </QuietLink>
             ),
           },
         ]}
       />
       <Pager
+        locale={locale}
         page={data.page}
         pages={data.pages}
         total={data.total}

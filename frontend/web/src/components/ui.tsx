@@ -1,22 +1,25 @@
 import type { ReactNode } from "react";
+import type { Locale } from "@/lib/i18n";
 
 /** Page header: title, optional Khmer subtitle, optional actions. */
 export function PageHeader({
   title,
   titleKh,
   description,
+  locale = "en",
   children,
 }: {
   title: string;
   titleKh?: string;
   description?: string;
+  locale?: Locale;
   children?: ReactNode;
 }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-xl font-semibold text-navy">{title}</h1>
-        {titleKh ? (
+        <h1 lang={locale} className="text-xl font-semibold text-navy">{title}</h1>
+        {locale === "en" && titleKh && titleKh !== title ? (
           <p lang="km" className="text-sm text-muted">
             {titleKh}
           </p>

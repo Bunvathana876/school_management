@@ -84,6 +84,10 @@ cd frontend/web && npm run dev                                    # 127.0.0.1:31
 5001 is the backend it proxies to. (Port 5000 is avoided because macOS AirPlay
 Receiver occupies it.)
 
+Use **Language / ភាសា** in the workspace sidebar to switch the Next.js pages
+between English and Khmer. The choice is saved in a browser cookie. Protected
+Flask forms and PDF content retain their existing language presentation.
+
 ```bash
 npm run build && npm run start   # production build
 python scripts/local_db.py stop  # stop the local database

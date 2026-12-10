@@ -1,10 +1,14 @@
+import { getTranslator } from "@/lib/locale";
 import type { Metadata } from "next";
 import { apiGet } from "@/lib/api";
 import { DataTable, Pager } from "@/components/table";
 import { ActionLink, Badge, PageHeader, QuietLink } from "@/components/ui";
 import type { AccountRow, Page, Role } from "@/lib/types";
 
-export const metadata: Metadata = { title: "User accounts" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { tr } = await getTranslator();
+  return { title: tr("User accounts") };
+}
 
 const ROLES: { value: Role | ""; label: string }[] = [
   { value: "", label: "All roles" },
@@ -20,6 +24,7 @@ export default async function UsersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const { locale, tr } = await getTranslator();
   const params = await searchParams;
   const one = (key: string) => {
     const value = params[key];
@@ -35,27 +40,28 @@ export default async function UsersPage({
   return (
     <>
       <PageHeader
-        title="User accounts"
+        locale={locale}
+        title={tr("User accounts")}
         titleKh="គណនីអ្នកប្រើប្រាស់"
-        description="Account changes need fresh confirmation, so they open the secure server form."
+        description={tr("Account changes need fresh confirmation, so they open the secure server form.")}
       >
-        <ActionLink href="/admin/super/users/new">Create account</ActionLink>
+        <ActionLink href="/admin/super/users/new">{tr("Create account")}</ActionLink>
       </PageHeader>
 
       {/* Plain GET form: filtering works without JavaScript. */}
       <form className="mb-4 flex flex-wrap items-end gap-3" action="/admin/super/users">
         <label className="text-sm">
-          <span className="mb-1 block text-muted">Search</span>
+          <span className="mb-1 block text-muted">{tr("Search")}</span>
           <input
             name="q"
             defaultValue={query.q}
             maxLength={100}
-            placeholder="Code or name"
+            placeholder={tr("Code or name")}
             className="h-9 w-56 rounded-md border border-line bg-white px-2.5 text-sm"
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-muted">Role</span>
+          <span className="mb-1 block text-muted">{tr("Role")}</span>
           <select
             name="role"
             defaultValue={query.role}
@@ -63,84 +69,84 @@ export default async function UsersPage({
           >
             {ROLES.map((role) => (
               <option key={role.value} value={role.value}>
-                {role.label}
+                {tr(role.label)}
               </option>
             ))}
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-muted">Status</span>
+          <span className="mb-1 block text-muted">{tr("Status")}</span>
           <select
             name="is_active"
             defaultValue={query.is_active}
             className="h-9 rounded-md border border-line bg-white px-2 text-sm"
           >
-            <option value="">Any</option>
-            <option value="true">Active</option>
-            <option value="false">Disabled</option>
+            <option value="">{tr("Any")}</option>
+            <option value="true">{tr("Active")}</option>
+            <option value="false">{tr("Disabled")}</option>
           </select>
         </label>
         <button
           type="submit"
           className="h-9 rounded-md bg-navy px-3 text-sm font-medium text-white"
         >
-          Apply
+          {tr("Apply")}
         </button>
       </form>
 
       <DataTable
         rows={data.rows}
         rowKey={(row) => row.id}
-        empty="No accounts match these filters."
+        empty={tr("No accounts match these filters.")}
         columns={[
           {
-            header: "Code",
+            header: tr("Code"),
             cell: (row) => <span className="font-medium">{row.user_code}</span>,
           },
           {
-            header: "Name",
+            header: tr("Name"),
             cell: (row) =>
               row.full_name_kh ? (
                 <span lang="km">{row.full_name_kh}</span>
               ) : (
-                <span className="text-muted">No linked profile</span>
+                <span className="text-muted">{tr("No linked profile")}</span>
               ),
           },
-          { header: "Role", cell: (row) => row.role.replace("_", " ") },
+          { header: tr("Role"), cell: (row) => tr(row.role.replace("_", " ")) },
           {
-            header: "Status",
+            header: tr("Status"),
             cell: (row) =>
               row.is_active ? (
-                <Badge tone="ok">Active</Badge>
+                <Badge tone="ok">{tr("Active")}</Badge>
               ) : (
-                <Badge tone="bad">Disabled</Badge>
+                <Badge tone="bad">{tr("Disabled")}</Badge>
               ),
           },
           {
-            header: "MFA",
+            header: tr("MFA"),
             cell: (row) =>
               row.mfa_enabled ? (
-                <Badge tone="ok">Enabled</Badge>
+                <Badge tone="ok">{tr("Enabled")}</Badge>
               ) : (
-                <Badge tone="neutral">Off</Badge>
+                <Badge tone="neutral">{tr("Off")}</Badge>
               ),
           },
           {
-            header: "Password",
+            header: tr("Password"),
             cell: (row) =>
               row.must_change_password ? (
-                <Badge tone="warn">Reset required</Badge>
+                <Badge tone="warn">{tr("Reset required")}</Badge>
               ) : (
                 <span className="text-muted">—</span>
               ),
           },
           {
-            header: "Manage",
+            header: tr("Manage"),
             cell: (row) => (
               <span className="flex gap-2 whitespace-nowrap">
-                <QuietLink href={`/admin/super/users/${row.id}/edit`}>Edit</QuietLink>
+                <QuietLink href={`/admin/super/users/${row.id}/edit`}>{tr("Edit")}</QuietLink>
                 <QuietLink href={`/admin/super/users/${row.id}/reset-password`}>
-                  Reset
+                  {tr("Reset")}
                 </QuietLink>
               </span>
             ),
@@ -148,6 +154,7 @@ export default async function UsersPage({
         ]}
       />
       <Pager
+        locale={locale}
         page={data.page}
         pages={data.pages}
         total={data.total}

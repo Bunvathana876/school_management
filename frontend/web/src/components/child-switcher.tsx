@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 import type { PortalChild } from "@/lib/types";
+import { translate, type Locale } from "@/lib/i18n";
 
 /**
  * Child switcher for guardians.
@@ -12,20 +13,22 @@ export function ChildSwitcher({
   students,
   selected,
   basePath,
+  locale = "en",
 }: {
   students: PortalChild[];
   selected: number | null;
   basePath: string;
+  locale?: Locale;
 }) {
   if (students.length < 2) return null;
   return (
     <nav
-      aria-label="Select a child"
+      aria-label={translate(locale, "Select a child")}
       className="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-white p-2"
     >
       <span className="flex items-center gap-1.5 px-1 text-xs font-medium tracking-wide text-muted uppercase">
         <Users className="size-4" aria-hidden />
-        Child
+        {translate(locale, "Child")}
       </span>
       {students.map((child) => {
         const isSelected = child.id === selected;

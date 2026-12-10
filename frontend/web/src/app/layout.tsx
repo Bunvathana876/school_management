@@ -1,11 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { getLocale } from "@/lib/locale";
+import { translate } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: { default: "School Management", template: "%s · School Management" },
-  description: "Secure school management for Cambodian private schools.",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const school = translate(locale, "School Management");
+  return {
+    title: { default: school, template: `%s · ${school}` },
+    description: translate(locale, "Secure school management for Cambodian private schools."),
+    robots: { index: false, follow: false },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -13,9 +19,10 @@ export const viewport: Viewport = {
   themeColor: "#0f172a",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body className="antialiased">{children}</body>
     </html>
   );

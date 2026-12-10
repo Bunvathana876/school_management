@@ -7,6 +7,7 @@
  * server-rendered forms that keep CSRF, step-up and confirmation intact.
  */
 import type { NavGroup, Role } from "@/lib/types";
+import { translate, type Locale } from "@/lib/i18n";
 
 const NAV: Record<Role, NavGroup[]> = {
   super_admin: [
@@ -94,13 +95,18 @@ const NAV: Record<Role, NavGroup[]> = {
 };
 
 /** Marks the deepest matching link active, so sub-pages highlight their parent. */
-export function navigationFor(role: Role, pathname: string): NavGroup[] {
+export function navigationFor(role: Role, pathname: string, locale: Locale = "en"): NavGroup[] {
   const all = NAV[role].flatMap((group) => group.items.map((item) => item.href));
   const best = all
     .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
     .sort((a, b) => b.length - a.length)[0];
   return NAV[role].map((group) => ({
     ...group,
-    items: group.items.map((item) => ({ ...item, active: item.href === best })),
+    group: translate(locale, group.group),
+    items: group.items.map((item) => ({
+      ...item,
+      label: translate(locale, item.label),
+      active: item.href === best,
+    })),
   }));
 }

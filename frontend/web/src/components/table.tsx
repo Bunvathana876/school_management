@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { translate, type Locale } from "@/lib/i18n";
 
 /** The same records render as labeled cards on phones and a table on larger screens. */
 export function DataTable<T>({
@@ -85,15 +86,17 @@ export function Pager({
   total,
   basePath,
   query = {},
+  locale = "en",
 }: {
   page: number;
   pages: number;
   total: number;
   basePath: string;
   query?: Record<string, string>;
+  locale?: Locale;
 }) {
   if (pages <= 1) {
-    return <p className="mt-3 text-sm text-muted">{total} records</p>;
+    return <p className="mt-3 text-sm text-muted">{total} {translate(locale, "records")}</p>;
   }
   const link = (target: number) => {
     const params = new URLSearchParams({ ...query, page: String(target) });
@@ -102,20 +105,20 @@ export function Pager({
   return (
     <nav
       className="mt-3 flex items-center justify-between text-sm"
-      aria-label="Pagination"
+      aria-label={translate(locale, "Pagination")}
     >
       <span className="text-muted">
-        Page {page} of {pages} · {total} records
+        {translate(locale, "Page")} {page} / {pages} · {total} {translate(locale, "records")}
       </span>
       <span className="flex gap-2">
         {page > 1 ? (
           <a className="rounded border border-line px-2 py-1" href={link(page - 1)}>
-            Previous
+            {translate(locale, "Previous")}
           </a>
         ) : null}
         {page < pages ? (
           <a className="rounded border border-line px-2 py-1" href={link(page + 1)}>
-            Next
+            {translate(locale, "Next")}
           </a>
         ) : null}
       </span>

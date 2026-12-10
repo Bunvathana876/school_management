@@ -1,23 +1,27 @@
+import { getTranslator } from "@/lib/locale";
 import type { Metadata } from "next";
 import { apiGet } from "@/lib/api";
 import { DataTable, Pager } from "@/components/table";
 import { PageHeader } from "@/components/ui";
 import type { AuditRow, Page } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Security audit" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { tr } = await getTranslator();
+  return { title: tr("Security audit") };
+}
 
 /** Phnom Penh business time, matching the server-rendered viewer. */
-const TIME = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Phnom_Penh",
-});
-
 export default async function AuditLogsPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const { locale, tr } = await getTranslator();
+  const time = new Intl.DateTimeFormat(locale === "km" ? "km-KH" : "en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Phnom_Penh",
+  });
   const params = await searchParams;
   const one = (key: string) => {
     const value = params[key];
@@ -38,9 +42,10 @@ export default async function AuditLogsPage({
   return (
     <>
       <PageHeader
-        title="Security audit"
+        locale={locale}
+        title={tr("Security audit")}
         titleKh="កំណត់ហេតុសុវត្ថិភាព"
-        description="Recorded by the server in the same transaction as each change. Payloads are redacted; entries are never editable."
+        description={tr("Recorded by the server in the same transaction as each change. Payloads are redacted; entries are never editable.")}
       />
 
       <form
@@ -48,7 +53,7 @@ export default async function AuditLogsPage({
         action="/admin/super/audit-logs"
       >
         <label className="text-sm">
-          <span className="mb-1 block text-muted">Actor code</span>
+          <span className="mb-1 block text-muted">{tr("Actor code")}</span>
           <input
             name="actor"
             defaultValue={query.actor}
@@ -57,7 +62,7 @@ export default async function AuditLogsPage({
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-muted">Action</span>
+          <span className="mb-1 block text-muted">{tr("Action")}</span>
           <input
             name="action"
             defaultValue={query.action}
@@ -67,7 +72,7 @@ export default async function AuditLogsPage({
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-muted">From</span>
+          <span className="mb-1 block text-muted">{tr("From")}</span>
           <input
             type="date"
             name="date_from"
@@ -76,7 +81,7 @@ export default async function AuditLogsPage({
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-muted">To</span>
+          <span className="mb-1 block text-muted">{tr("To")}</span>
           <input
             type="date"
             name="date_to"
@@ -88,42 +93,43 @@ export default async function AuditLogsPage({
           type="submit"
           className="h-9 rounded-md bg-navy px-3 text-sm font-medium text-white"
         >
-          Apply
+          {tr("Apply")}
         </button>
       </form>
 
       <DataTable
         rows={data.rows}
         rowKey={(row) => row.id}
-        empty="No audit entries match these filters."
+        empty={tr("No audit entries match these filters.")}
         columns={[
           {
-            header: "When",
+            header: tr("When"),
             cell: (row) => (
               <span className="whitespace-nowrap tabular-nums">
-                {TIME.format(new Date(row.created_at))}
+                {time.format(new Date(row.created_at))}
               </span>
             ),
           },
-          { header: "Actor", cell: (row) => row.actor_code ?? "system" },
+          { header: tr("Actor"), cell: (row) => row.actor_code ?? tr("system") },
           {
-            header: "Action",
+            header: tr("Action"),
             cell: (row) => <span className="font-medium">{row.action}</span>,
           },
           {
-            header: "Target",
+            header: tr("Target"),
             cell: (row) =>
               row.target_table
                 ? `${row.target_table}${row.target_id ? ` #${row.target_id}` : ""}`
                 : "—",
           },
           {
-            header: "Reason",
+            header: tr("Reason"),
             cell: (row) => <span className="text-muted">{row.reason ?? "—"}</span>,
           },
         ]}
       />
       <Pager
+        locale={locale}
         page={data.page}
         pages={data.pages}
         total={data.total}

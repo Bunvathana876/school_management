@@ -24,6 +24,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { navigationFor } from "@/lib/navigation";
+import { LANGUAGE_COOKIE, translate, type Locale } from "@/lib/i18n";
 import type { NavGroup } from "@/lib/types";
 import type { SessionUser } from "@/lib/types";
 
@@ -46,9 +47,9 @@ const ICONS: Record<string, LucideIcon> = {
   key: KeyRound,
 };
 
-function NavLinks({ nav, onNavigate }: { nav: NavGroup[]; onNavigate?: () => void }) {
+function NavLinks({ nav, locale, onNavigate }: { nav: NavGroup[]; locale: Locale; onNavigate?: () => void }) {
   return (
-    <nav aria-label="Primary">
+    <nav aria-label={translate(locale, "Primary")}>
       {nav.map((group) => (
         <div key={group.group} className="mb-5">
           <p className="px-3 pb-1.5 text-xs font-semibold tracking-wide text-white/50 uppercase">
@@ -86,7 +87,7 @@ function NavLinks({ nav, onNavigate }: { nav: NavGroup[]; onNavigate?: () => voi
  * Sign out posts the original Flask logout form. The CSRF token is fetched by
  * the browser at click time so it matches this browser's own session cookie.
  */
-function SignOut() {
+function SignOut({ locale }: { locale: Locale }) {
   const [busy, setBusy] = useState(false);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,7 +115,7 @@ function SignOut() {
         className="flex w-full items-center gap-2 rounded-md border border-white/15 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
       >
         <LogOut className="size-4" aria-hidden />
-        Sign out
+        {translate(locale, "Sign out")}
       </button>
     </form>
   );
@@ -122,9 +123,11 @@ function SignOut() {
 
 export function AppShell({
   user,
+  locale,
   children,
 }: {
   user: SessionUser;
+  locale: Locale;
   children: React.ReactNode;
 }) {
   const navigationDialog = useRef<HTMLDialogElement>(null);
@@ -138,22 +141,38 @@ export function AppShell({
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
   // Highlighting follows the live URL, so it stays correct on client navigation.
-  const nav = navigationFor(user.role, usePathname());
+  const nav = navigationFor(user.role, usePathname(), locale);
+  const tr = (english: string) => translate(locale, english);
 
   const identity = (
     <div className="border-t border-white/10 p-3">
       <p className="px-3 pb-2 text-xs text-white/50">
-        Signed in as <span className="font-medium text-white/80">{user.user_code}</span>
+        {tr("Signed in as")} <span className="font-medium text-white/80">{user.user_code}</span>
       </p>
       <div className="space-y-2 px-0">
+        <label className="block px-3 text-xs text-white/70">
+          <span className="sr-only">Language / ភាសា</span>
+          <select
+            aria-label="Language / ភាសា"
+            value={locale}
+            onChange={(event) => {
+              document.cookie = `${LANGUAGE_COOKIE}=${event.target.value}; Path=/; Max-Age=31536000; SameSite=Lax`;
+              window.location.reload();
+            }}
+            className="w-full rounded-md border border-white/15 bg-navy px-2 py-2 text-sm text-white"
+          >
+            <option value="en">English</option>
+            <option value="km">ខ្មែរ</option>
+          </select>
+        </label>
         <a
           href="/change-password"
           className="flex items-center gap-2 rounded-md border border-white/15 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
         >
           <KeyRound className="size-4" aria-hidden />
-          Change password
+          {tr("Change password")}
         </a>
-        <SignOut />
+        <SignOut locale={locale} />
       </div>
     </div>
   );
@@ -165,10 +184,10 @@ export function AppShell({
       </span>
       <span className="leading-tight">
         <span className="block text-sm font-semibold text-white">
-          School Management
+          {tr("School Management")}
         </span>
-        <span lang="km" className="block text-xs text-white/60">
-          ប្រព័ន្ធគ្រប់គ្រងសាលារៀន
+        <span lang={locale === "km" ? "en" : "km"} className="block text-xs text-white/60">
+          {locale === "km" ? "School Management" : "ប្រព័ន្ធគ្រប់គ្រងសាលារៀន"}
         </span>
       </span>
     </div>
@@ -181,14 +200,14 @@ export function AppShell({
         <button
           type="button"
           onClick={() => navigationDialog.current?.showModal()}
-          aria-label="Open navigation"
+          aria-label={tr("Open navigation")}
           aria-haspopup="dialog"
           aria-controls="mobile-navigation"
           className="rounded-md border border-line p-2 text-navy"
         >
           <Menu className="size-5" aria-hidden />
         </button>
-        <span className="text-sm font-semibold text-navy">{user.role_label_en}</span>
+        <span className="text-sm font-semibold text-navy">{locale === "km" ? user.role_label_kh : user.role_label_en}</span>
       </header>
 
       <aside className="hidden w-64 shrink-0 flex-col justify-between bg-navy lg:flex">
@@ -197,13 +216,13 @@ export function AppShell({
           <div className="px-2 py-4">
             <p className="px-3 pb-4">
               <span className="block text-sm font-semibold text-white">
-                {user.role_label_en}
+                {locale === "km" ? user.role_label_kh : user.role_label_en}
               </span>
-              <span lang="km" className="block text-xs text-white/60">
-                {user.role_label_kh}
+              <span lang={locale === "km" ? "en" : "km"} className="block text-xs text-white/60">
+                {locale === "km" ? user.role_label_en : user.role_label_kh}
               </span>
             </p>
-            <NavLinks nav={nav} />
+            <NavLinks nav={nav} locale={locale} />
           </div>
         </div>
         {identity}
@@ -212,7 +231,7 @@ export function AppShell({
       <dialog
         ref={navigationDialog}
         id="mobile-navigation"
-        aria-label="Mobile navigation"
+        aria-label={tr("Mobile navigation")}
         onClick={(event) => {
           if (event.target === event.currentTarget) closeNavigation();
         }}
@@ -225,7 +244,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={closeNavigation}
-                aria-label="Close navigation"
+                aria-label={tr("Close navigation")}
                 autoFocus
                 className="rounded-md p-2 text-white/70"
               >
@@ -233,7 +252,7 @@ export function AppShell({
               </button>
             </div>
             <div className="px-2 py-4">
-              <NavLinks nav={nav} onNavigate={closeNavigation} />
+              <NavLinks nav={nav} locale={locale} onNavigate={closeNavigation} />
             </div>
           </div>
           {identity}
