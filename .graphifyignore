@@ -1,0 +1,5 @@
+# Private school data **/instance/ **/uploads/ **/student_photos/ 
+**/receipts/ **/backups/ **/exports/ # Database files **/*.db 
+**/*.sqlite **/*.sqlite3 **/*.dump **/*.backup **/*.bak # Uncomment 
+if these contain real student records # **/*.csv # **/*.xlsx
+# **/*.xls
