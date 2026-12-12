@@ -1,40 +1,53 @@
 # School Management System
 
-Web-based school management system for administrators, teachers, students, and parents. It uses the existing Flask + PostgreSQL backend with a Next.js + Tailwind workspace.
+A web-based school management demonstration for super admins, academic admins, teachers, students, and parents. It combines a Next.js workspace with a Flask backend and PostgreSQL database.
 
-## What you can do
+**New to this project?** Read the [plain-English project guide](doce/PROJECT_GUIDE.md) for the technology stack, role features, request flow, and current limits.
 
-- View role-specific dashboards, academic records, and directories.
-- Manage accounts, enrollment, timetables, attendance, scores, and other school workflows through the protected Flask forms.
-- Switch the Next.js workspace between English and Khmer using **Language / ភាសា** in the sidebar. The choice is saved in a browser cookie. Flask forms and PDFs keep their existing language presentation.
-- Use the workspace on desktop and mobile; data tables become cards on narrow screens.
+## What is implemented
 
-## Structure
+- Super admins manage accounts and review audit logs.
+- Academic admins manage school setup, enrollment, timetables, attendance review, grading, publication, and sample reports.
+- Teachers see schedules, mark attendance, and work with gradebooks.
+- Students and parents see permitted schedules, attendance, and published sample reports.
+- The Next.js workspace supports English and Khmer and adapts to mobile screens.
+
+School data and report cards in the local demo are synthetic. School-specific academic rules and report formats still need approval before real use.
+
+## How it works
+
+| Part | Technology | Responsibility |
+| --- | --- | --- |
+| Workspace | TypeScript, React, Next.js, Tailwind CSS | Dashboards, lists, and portals. |
+| Backend | Python, Flask | Login, permissions, protected forms, and school rules. |
+| Database | PostgreSQL, SQLAlchemy, Alembic | Stored records and schema migrations. |
+
+The browser opens Next.js at `127.0.0.1:3100`. Next.js sends read-only `/api/*` requests and protected form routes to Flask at `127.0.0.1:5001`. Flask checks access and reads or writes PostgreSQL. Authentication and changes to school records remain in the Flask forms.
+
+### Repository layout
 
 - `SMS_Thesis_V2/` — Original Flask backend, migrations, domain rules, and tests.
-- `frontend/` — Flask read-only JSON integration, local PostgreSQL helper, and Next.js app in `frontend/web/`.
+- `frontend/integration/` — Read-only JSON endpoints used by Next.js.
+- `frontend/web/` — Next.js workspace.
+- `frontend/scripts/` — Local PostgreSQL and test helpers.
+- `doce/` — Beginner-friendly project guide.
 
-The browser uses the Next.js app on port `3100`. Next.js proxies API requests and protected Flask forms to the backend on port `5001`, so sign-in and write operations use the existing backend security rules.
+## Run locally
 
-## Quick Start
-
-Requires Python 3.12, Node.js 22+, and PostgreSQL 18 binaries. Run these commands from the repository root:
+Requires Python 3.12, Node.js 22 or later, and PostgreSQL 18 binaries. From the repository root, install dependencies and create the synthetic local database:
 
 ```bash
-# Backend dependencies and isolated local PostgreSQL database
 cd frontend
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/local_db.py init
 python scripts/local_db.py seed-demo
-
-# Next.js dependencies
 cd web
 npm ci
 ```
 
-From the repository root, run the app in two terminals:
+From the repository root, start the app in two terminals:
 
 ```bash
 # Terminal 1 — Flask backend (127.0.0.1:5001)
@@ -44,11 +57,18 @@ cd frontend && source .venv/bin/activate && python run.py
 cd frontend/web && npm run dev
 ```
 
-Open **http://127.0.0.1:3100**. The demo seed creates synthetic accounts for super admin, academic admin, teacher, student, and parent. Their generated credentials are in `frontend/.runtime/credentials.json` (git-ignored); admin accounts also require a TOTP code.
+Open **http://127.0.0.1:3100**. Demo credentials are generated in `frontend/.runtime/credentials.json` (git-ignored). Keep that file private. Admin accounts also require a one-time MFA code. For setup details, see the [frontend guide](frontend/README.md).
 
-## Checks
+## Run checks
 
-From the repository root:
+From the repository root, run the backend and integration tests:
+
+```bash
+frontend/scripts/test_backend.sh
+(cd frontend && . .venv/bin/activate && python -m pytest -q -p no:cacheprovider integration/tests)
+```
+
+Check the frontend:
 
 ```bash
 cd frontend/web
@@ -57,4 +77,4 @@ npm run lint
 npm run build
 ```
 
-For backend and integration test commands, environment settings, and demo login details, see the [frontend guide](frontend/README.md). The [original backend guide](SMS_Thesis_V2/README.md) covers the Flask application.
+Backend tests use a disposable PostgreSQL cluster. The project has not been verified as a combined Next.js production deployment. See the [frontend verification notes](frontend/docs/VERIFICATION.md) and [backend guide](SMS_Thesis_V2/README.md) for details.
