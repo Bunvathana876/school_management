@@ -45,16 +45,21 @@ async function request<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-/**
- * Fetch, but send an unauthenticated viewer to the Flask login page instead of
- * rendering an error. Flask replies 403 to JSON clients without a full session.
- */
+/** Send viewers with an expired session to login; preserve role denials. */
 export async function apiGet<T>(path: string): Promise<T> {
   try {
     return await request<T>(path);
   } catch (error) {
     if (error instanceof ApiError && error.status === 403) {
-      redirect("/login");
+      if (path === "/session") redirect("/login");
+
+      try {
+        await request("/session");
+      } catch (sessionError) {
+        if (sessionError instanceof ApiError && sessionError.status === 403) {
+          redirect("/login");
+        }
+      }
     }
     throw error;
   }
