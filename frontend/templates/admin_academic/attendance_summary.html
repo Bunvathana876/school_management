@@ -1,4 +1,9 @@
 {% extends 'admin_academic/layout.html' %}
 {% block academic_content %}
+{% if student_id is defined and term_id is defined %}
+<div class="mb-3">
+  <a class="btn btn-secondary" href="{{ url_for('admin_academic.attendance_summary_export', student_id=student_id, term_id=term_id) }}">Export CSV</a>
+</div>
+{% endif %}
 {% include 'teacher/_summary.html' %}
 {% endblock %}

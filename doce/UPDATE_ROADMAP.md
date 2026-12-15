@@ -78,13 +78,13 @@ This checklist turns the system review into a step-by-step plan you can follow a
 ### 6. Real-School Readiness & High-Value Features
 **Why:** Technical quality is strong, but real schools require approved academic policies and practical day-to-day workflows.
 
-- [ ] Confirm the target school's official grading formula, passing rules, and Khmer/English report card layout.
-- [ ] Remove the **Sample / Demonstration** watermark from generated PDF report cards once the school approves the format.
-- [ ] Validate the prototype with real teachers, admins, and parents using test accounts and collect feedback.
-- [ ] Plan next-phase school features based on user feedback:
-  - [ ] Parent notifications for absences or published results (e.g., Telegram Bot or email).
-  - [ ] Student tuition / fee payment tracking (if needed by the school).
-  - [ ] Printable class timetables and attendance summary exports.
+- [ ] Confirm the target school's official grading formula, passing rules, and Khmer/English report card layout. *(Checklist prepared in `doce/SCHOOL_PILOT_CHECKLIST.md`.)*
+- [ ] Remove the **Sample / Demonstration** watermark from generated PDF report cards once the school approves the format. *(Keep `k12-sample-v1` intact for existing snapshots; switch to `k12-official-v1` upon school sign-off.)*
+- [ ] Validate the prototype with real teachers, admins, and parents using test accounts and collect feedback. *(Pilot script prepared in `doce/SCHOOL_PILOT_CHECKLIST.md`.)*
+- [x] Plan and build foundational next-phase school features:
+  - [x] Parent/school notifications for absences or published results (`SMS_Thesis_V2/app/services/notification_service.py` — opt-in Telegram Bot & HTTPS webhook, zero-PII bilingual notices).
+  - [ ] Student tuition / fee payment tracking (if needed by the school — decision tracked in `doce/SCHOOL_PILOT_CHECKLIST.md`).
+  - [x] Printable class timetables (`/admin/academic/timetable/print`), timetable CSV export (`/admin/academic/timetable/export.csv`), and attendance summary CSV export (`/admin/academic/attendance/students/<student_id>/<term_id>/export.csv`).
 
 **Done when:** The school signs off on academic rules, report formats, and pilot testing.
 
@@ -108,5 +108,5 @@ This checklist turns the system review into a step-by-step plan you can follow a
 | 3 | Playwright E2E tests | Medium | Done |
 | 4 | Hybrid UI consistency | Medium | Done |
 | 5 | Refactor large backend files | Medium | Done |
-| 6 | School policy sign-off & features | Pre-launch | Not started |
+| 6 | School policy sign-off & features | Pre-launch | Tech ready (awaiting school sign-off) |
 | 7 | `doce/` rename & one-command dev script | Quick win | Not started |

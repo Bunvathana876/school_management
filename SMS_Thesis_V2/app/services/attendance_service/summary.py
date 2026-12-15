@@ -1,5 +1,7 @@
 """Scoped student attendance rate and threshold summaries."""
 
+import csv
+import io
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from types import SimpleNamespace
@@ -23,6 +25,7 @@ from app.models import (
 from app.security import policies, sessions
 from app.services import academic_service as academic
 from app.services import schedule_service as schedule
+from app.services.import_service import safe_csv_cell
 from app.services.attendance_service.common import (
     ZONE,
     _effective,
@@ -240,3 +243,68 @@ def _calculate_student_attendance(store, actor, student_id, term_id, *, history=
         "overall": finish(totals),
         "teacher_scope": actor.role == "teacher",
     }
+
+
+def export_student_attendance_csv(result):
+    """Render an authorized student attendance summary as UTF-8 BOM CSV."""
+    stream = io.StringIO(newline="")
+    stream.write("\ufeff")
+    writer = csv.writer(stream)
+    writer.writerow(
+        (
+            "student_code",
+            "student_name_kh",
+            "term_code",
+            "scope",
+            "subject_name_kh",
+            "present",
+            "late",
+            "absent",
+            "excused",
+            "denominator",
+            "rate_percent",
+            "below_threshold",
+        )
+    )
+    term_code = getattr(result["term"], "code", "")
+    for subject in result["subjects"]:
+        writer.writerow(
+            [
+                safe_csv_cell(v)
+                for v in (
+                    result["student_code"],
+                    result["name_kh"],
+                    term_code,
+                    "subject",
+                    subject.get("subject_kh", ""),
+                    subject["present"],
+                    subject["late"],
+                    subject["absent"],
+                    subject["excused"],
+                    subject["denominator"],
+                    "" if subject["rate"] is None else str(subject["rate"]),
+                    "yes" if subject["below_threshold"] else "no",
+                )
+            ]
+        )
+    overall = result["overall"]
+    writer.writerow(
+        [
+            safe_csv_cell(v)
+            for v in (
+                result["student_code"],
+                result["name_kh"],
+                term_code,
+                "overall",
+                "ALL",
+                overall["present"],
+                overall["late"],
+                overall["absent"],
+                overall["excused"],
+                overall["denominator"],
+                "" if overall["rate"] is None else str(overall["rate"]),
+                "yes" if overall["below_threshold"] else "no",
+            )
+        ]
+    )
+    return stream.getvalue()

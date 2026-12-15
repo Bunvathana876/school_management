@@ -1,17 +1,17 @@
 # Graph Report - school_management  (2026-12-15)
 
 ## Corpus Check
-- 178 files · ~218,305 words
+- 181 files · ~219,878 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 61 file(s) not represented in the graph (top: (none) 22, .css 18, .example 5)
 
 ## Summary
-- 2145 nodes · 6694 edges · 105 communities (86 shown, 19 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 214 edges (avg confidence: 0.88)
+- 2206 nodes · 6788 edges · 109 communities (92 shown, 17 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 215 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `11cab896`
+- Built from commit: `dcb8dc93`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,64 +25,64 @@
 - teacher.py
 - test_attendance_workflow.py
 - extensions.py
-- verified_current_user
+- attendance_service/__init__.py
 - create_app
 - post
 - test_admin_super.py
 - test_api.py
 - identity_service.py
 - security/sessions.py
-- import_service.py
-- seed_records
+- schedule_service.py
+- steps
 - sqlalchemy
 - test_schedule_conflicts.py
 - pytest
 - package.json
-- test_no_redirect_loop_when_auth_handlers_absent
+- get
 - test_academic_integrity.py
 - test_rules.py
 - PageHeader
-- test_reports_localization.py
-- forms/academic.py
-- test_migrations.py
+- test_family_portal.py
+- setup.py
+- User
 - ui.tsx
 - grading_service/__init__.py
 - conftest.py
 - locale.ts
-- Decimal
+- models/__init__.py
 - role_required
 - frontend
 - compilerOptions
 - blueprints/admin_super.py
-- portal.py
+- test_idor_policies.py
 - backup
 - web
 - config.py
 - local_db.py
-- academic_service.py
+- test_publication_revisions.py
 - getTranslator
 - test_postgresql_privileges.py
 - migrate
-- edit
+- test_admin_academic.py
 - nginx
 - nginx
 - production.py
 - create_frontend_app
-- re
+- demo_seed.py
 - next
 - cli.py
 - overview/page.tsx
-- pathlib
+- test_reports_localization.py
 - publication_service.py
 - migrate
 - secrets
 - web
 - types.ts
 - api.ts
-- app/__init__.py
+- create_app
 - db
 - cookie
-- AssessmentMark
+- academic_service.py
 - security_app
 - backup
 - options
@@ -97,26 +97,30 @@
 - backup_db.sh
 - options
 - test_backend.sh
-- test_production_deployment.py
+- forms/academic.py
 - integrity.sh
 - postcss.config.mjs
 - 15-sms-host-check.sh
 - environment
 - decorators.py
-- ExactNumeric
+- blueprints/auth.py
 - edge_net
 - services
 - volumes
 - healthcheck
-- publish_term
-- test_public_metadata_never_bypasses_csrf
+- portal.py
+- pdf_service.py
+- row_scope
+- execute_admin_action
+- test_safe_error_pages_and_headers
+- test_changed_template_contract_blocks_instead_of_rewriting_history
 
 ## God Nodes (most connected - your core abstractions)
-1. `role_required()` - 105 edges
+1. `role_required()` - 106 edges
 2. `post()` - 93 edges
-3. `get()` - 74 edges
+3. `get()` - 75 edges
 4. `sign_in()` - 61 edges
-5. `object_required()` - 57 edges
+5. `object_required()` - 58 edges
 6. `log_audit()` - 52 edges
 7. `getTranslator()` - 48 edges
 8. `csrf()` - 47 edges
@@ -126,139 +130,143 @@
 ## Surprising Connections (you probably didn't know these)
 - `seed_records()` --calls--> `SchoolSetting`  [INFERRED]
   frontend/scripts/demo_seed.py → SMS_Thesis_V2/app/models/academic.py
-- `build_term()` --calls--> `StudentScore`  [INFERRED]
-  frontend/scripts/demo_seed.py → SMS_Thesis_V2/app/models/operations.py
 - `ensure_account()` --calls--> `User`  [INFERRED]
   frontend/scripts/demo_seed.py → SMS_Thesis_V2/app/models/user.py
 - `build_term()` --indirect_call--> `today()`  [INFERRED]
   frontend/scripts/demo_seed.py → SMS_Thesis_V2/app/services/academic_service.py
 - `portal_overview()` --calls--> `log_audit()`  [INFERRED]
   frontend/integration/api.py → SMS_Thesis_V2/app/services/audit_service.py
+- `cmd_init()` --calls--> `seed_initial()`  [INFERRED]
+  frontend/scripts/local_db.py → SMS_Thesis_V2/app/services/seed_service.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (105 total, 19 thin omitted)
+## Communities (109 total, 17 thin omitted)
 
 ### Community 0 - "test_csv_import.py"
-Cohesion: 0.10
-Nodes (41): job_scope(), commit(), concurrent_commits(), csv_bytes(), ctx(), parent_csv(), person(), test_account_auth_version_change_invalidates_preview() (+33 more)
+Cohesion: 0.06
+Nodes (60): ImportJob, canonical(), _cell_errors(), commit_import(), create_preview(), digest(), _duplicates(), email_key() (+52 more)
 
 ### Community 1 - "role_required"
-Cohesion: 0.05
-Nodes (65): academic_attendance(), academic_gradebooks(), academic_metrics(), academic_parent_links(), academic_publications(), academic_reports(), academic_resource(), csrf_token() (+57 more)
+Cohesion: 0.07
+Nodes (33): academic_attendance(), academic_gradebooks(), academic_metrics(), academic_parent_links(), academic_publications(), academic_reports(), academic_resource(), csrf_token() (+25 more)
 
 ### Community 2 - "admin_academic/scheduling.py"
-Cohesion: 0.10
-Nodes (25): import_last_date(), import_local_time(), last_included_date(), page_number(), report_decimal(), assignments(), attendance_correction(), attendance_detail() (+17 more)
+Cohesion: 0.13
+Nodes (25): page_number(), publications(), reports(), assignment_new(), assignments(), attendance_correction(), attendance_detail(), attendance_directory() (+17 more)
 
 ### Community 3 - "admin_academic/imports.py"
-Cohesion: 0.16
+Cohesion: 0.20
 Nodes (9): import_preview(), import_summary(), import_template(), import_upload(), review_imported_link(), ImportCommitForm, ImportedLinkReviewForm, ImportForm (+1 more)
 
 ### Community 4 - "log_audit"
-Cohesion: 0.11
-Nodes (21): AuditLog, StudentProfile, list_links(), list_resource(), correlation_id(), log_audit(), record_security_event(), _safe_json() (+13 more)
+Cohesion: 0.14
+Nodes (16): audit_denial(), correlation_id(), log_audit(), record_security_event(), _safe_json(), directory(), list_assignments(), test_audit_failure_rolls_back_domain_write() (+8 more)
 
 ### Community 5 - "test_authentication.py"
-Cohesion: 0.12
-Nodes (42): make_synthetic_account(), academic_env(), test_curriculum_new_version_and_offering_preserve_referenced_version(), test_every_academic_route_denies_other_roles(), test_minimal_profile_registration_compatible_account_and_no_pii_audit(), test_reference_setup_and_pending_mfa_denial(), test_setup_flow_current_year_course_calendar_and_bilingual_class(), ctx() (+34 more)
+Cohesion: 0.13
+Nodes (39): make_synthetic_account(), academic_env(), test_every_academic_route_denies_other_roles(), test_reference_setup_and_pending_mfa_denial(), test_pending_mfa_and_csrf_cannot_prepare_actions(), test_wrong_roles_cannot_reach_any_super_route(), enrolled(), record() (+31 more)
 
 ### Community 6 - "teacher.py"
-Cohesion: 0.08
-Nodes (21): attendance_sheet(), attendance_summary(), gradebook(), gradebooks(), AttendanceCorrectionForm, AttendanceForm, ConfirmAttendanceCorrectionForm, MarkForm (+13 more)
+Cohesion: 0.18
+Nodes (10): attendance_sheet(), dashboard(), gradebook(), gradebooks(), schedule(), AttendanceCorrectionForm, AttendanceForm, ConfirmAttendanceCorrectionForm (+2 more)
 
 ### Community 7 - "test_attendance_workflow.py"
-Cohesion: 0.12
-Nodes (40): current(), held(), marks(), open_sheet(), path(), policy_variant(), prepare(), prove() (+32 more)
+Cohesion: 0.13
+Nodes (37): current(), held(), marks(), open_sheet(), path(), policy_variant(), prepare(), prove() (+29 more)
 
 ### Community 8 - "extensions.py"
 Cohesion: 0.10
-Nodes (25): AcademicYear, Classroom, Curriculum, CurriculumSubject, GradeLevel, Subject, choices(), date_interval() (+17 more)
+Nodes (10): load_user(), load_verified_request(), choices(), date_interval(), ExactNumeric, fk(), utc_now(), UTCDateTime (+2 more)
 
-### Community 9 - "verified_current_user"
-Cohesion: 0.29
-Nodes (3): load_user(), load_verified_request(), verified_current_user()
+### Community 9 - "attendance_service/__init__.py"
+Cohesion: 0.13
+Nodes (33): can_teacher_manage_slot(), admin_record_scope(), admin_session_scope(), correction_scope(), _details(), _effective(), log_audit(), _policy() (+25 more)
 
 ### Community 10 - "create_app"
-Cohesion: 0.11
-Nodes (22): create_app(), test_public_marker_cannot_expose_mfa(), test_private_key_file_permissions_and_invalid_keys(), test_production_requires_external_mfa_key(), configured(), test_client_session_claims_never_enable_protected_routes(), test_configuration_classes(), test_extensions_initialize_without_database_connection() (+14 more)
+Cohesion: 0.14
+Nodes (16): test_production_requires_external_mfa_key(), configured(), test_client_session_claims_never_enable_protected_routes(), test_configuration_classes(), test_extensions_initialize_without_database_connection(), test_health_endpoint_name_does_not_grant_access(), test_invalid_configuration_fails_closed(), test_minimum_secret_boundary() (+8 more)
 
 ### Community 11 - "post"
-Cohesion: 0.10
-Nodes (33): prepare_guardian(), prove(), test_domain_audit_failure_rolls_back_academic_operations(), test_guardian_authority_revokes_live_parent_access(), test_guardian_grant_revoke_requires_exact_fresh_confirmation(), test_guardian_stale_version_cross_operation_and_expired_proof(), amendment(), configure_draft() (+25 more)
+Cohesion: 0.13
+Nodes (38): prepare_guardian(), prove(), test_curriculum_new_version_and_offering_preserve_referenced_version(), test_guardian_authority_revokes_live_parent_access(), test_guardian_grant_revoke_requires_exact_fresh_confirmation(), test_guardian_stale_version_cross_operation_and_expired_proof(), test_minimal_profile_registration_compatible_account_and_no_pii_audit(), test_setup_flow_current_year_course_calendar_and_bilingual_class() (+30 more)
 
 ### Community 12 - "test_admin_super.py"
-Cohesion: 0.11
-Nodes (33): admin_env(), create(), execute(), prepare(), prove(), test_account_write_and_proposal_execution_roll_back_if_audit_fails(), test_audit_filter_redaction_escape_and_local_date_boundaries(), test_concurrent_allocations_are_unique_and_preserve_previous_codes() (+25 more)
+Cohesion: 0.12
+Nodes (31): admin_env(), create(), execute(), prepare(), prove(), test_account_write_and_proposal_execution_roll_back_if_audit_fails(), test_audit_filter_redaction_escape_and_local_date_boundaries(), test_concurrent_allocations_are_unique_and_preserve_previous_codes() (+23 more)
 
 ### Community 13 - "test_api.py"
 Cohesion: 0.07
 Nodes (17): accounts(), app(), clients(), csrf(), fresh_code(), sign_in(), test_anonymous_requests_are_denied(), test_csrf_token_works_only_for_its_own_session() (+9 more)
 
 ### Community 14 - "identity_service.py"
-Cohesion: 0.08
-Nodes (50): change_password(), complete(), dashboard(), login(), logout(), mfa_setup(), mfa_verify(), stale_authentication() (+42 more)
+Cohesion: 0.16
+Nodes (26): _accepted_step(), account_projection(), _admin_read(), _attempt(), AuthResult, change_password(), confirmation_url(), _context() (+18 more)
 
 ### Community 15 - "security/sessions.py"
 Cohesion: 0.14
-Nodes (18): audit_denial(), auth_destination(), register_session_guard(), enforce_session(), authorized_transaction(), lock_security_writes(), required_phase(), touch_activity() (+10 more)
+Nodes (17): auth_destination(), register_session_guard(), enforce_session(), authorized_transaction(), lock_security_writes(), required_phase(), token_digest(), touch_activity() (+9 more)
 
-### Community 16 - "import_service.py"
-Cohesion: 0.12
-Nodes (20): ImportJob, canonical(), _cell_errors(), commit_import(), create_preview(), digest(), _duplicates(), email_key() (+12 more)
+### Community 16 - "schedule_service.py"
+Cohesion: 0.19
+Nodes (22): today(), safe_csv_cell(), check_slot(), _close(), create_assignment(), _dates(), editor_context(), editor_scope() (+14 more)
 
-### Community 17 - "seed_records"
-Cohesion: 0.53
-Nodes (5): seed_records(), ensure_account(), ensure_policy(), get_or_create(), one()
+### Community 17 - "steps"
+Cohesion: 0.06
+Nodes (38): env, name, runs-on, steps, concurrency, cancel-in-progress, group, run (+30 more)
 
 ### Community 18 - "sqlalchemy"
-Cohesion: 0.10
-Nodes (8): downgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade()
+Cohesion: 0.11
+Nodes (11): downgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade() (+3 more)
 
 ### Community 19 - "test_schedule_conflicts.py"
-Cohesion: 0.11
-Nodes (27): week_start(), concurrent_posts(), created_slot(), edit_values(), submit(), test_adjacency_other_day_disjoint_dates(), test_advisory_check_ajax_uses_csrf_and_saves_nothing(), test_concurrent_conflicting_creates_only_one_succeeds() (+19 more)
+Cohesion: 0.07
+Nodes (38): export_student_attendance_csv(), format_attendance_alert_message(), format_result_published_message(), NotificationResult, _post_json(), send_notice(), week_start(), test_attendance_summary_csv_export_utf8_bom_and_formula_guard() (+30 more)
 
 ### Community 20 - "pytest"
-Cohesion: 0.13
-Nodes (24): SchoolSetting, append_audit(), seed_initial(), ensure(), test_exact_numeric_accepts_exact_values(), test_exact_numeric_rejects_unsafe_input(), test_only_one_current_year_even_without_date_overlap(), test_profiles_independent_and_role_compatible() (+16 more)
+Cohesion: 0.07
+Nodes (35): SchoolSetting, AuditLog, AdminAction, AuthThrottle, append_audit(), seed_initial(), ensure(), test_migration_missing_owner_and_wrong_database() (+27 more)
 
 ### Community 21 - "package.json"
 Cohesion: 0.06
 Nodes (39): RFC-6238, base32Decode(), DemoAccount, generateTotp(), loadDemoAccounts(), signIn(), config, react-dom@19.3.1 (+31 more)
 
+### Community 22 - "get"
+Cohesion: 0.13
+Nodes (33): AuthSession, get(), issue(), test_absolute_expiry_not_extended_by_activity(), test_admin_cookie_mfa_flags_do_not_bypass_server_mfa(), test_anonymous_production_routes_redirect_to_login(), test_authorized_transaction_rolls_back_domain_and_audit_on_failure(), test_background_poll_does_not_refresh_idle_clock() (+25 more)
+
 ### Community 23 - "test_academic_integrity.py"
-Cohesion: 0.07
-Nodes (23): Enrollment, StudentScore, test_attendance_recurrence_and_utc_end(), test_concurrent_last_seat_only_one_insert(), worker(), test_concurrent_slot_collision_only_one_insert(), worker(), test_last_super_admin_concurrent_changes() (+15 more)
+Cohesion: 0.08
+Nodes (13): Enrollment, test_attendance_recurrence_and_utc_end(), test_concurrent_last_seat_only_one_insert(), worker(), test_concurrent_slot_collision_only_one_insert(), worker(), test_last_super_admin_concurrent_changes(), test_locked_term_blocks_operational_insert() (+5 more)
 
 ### Community 24 - "test_rules.py"
-Cohesion: 0.12
-Nodes (20): attendance_summary(), AttendanceSummary, intervals_overlap(), shared_weekday(), Slot, slot_conflicts(), test_attendance_count_and_rate(), test_attendance_reject_unfinalized() (+12 more)
+Cohesion: 0.08
+Nodes (38): AssessmentMark, attendance_summary(), AttendanceSummary, competition_ranks(), decimal_value(), intervals_overlap(), letter_grade(), _percentage() (+30 more)
 
 ### Community 25 - "PageHeader"
 Cohesion: 0.23
 Nodes (22): AttendancePage(), ParentLinksPage(), PublicationsPage(), HEADERS, KHMER, LABELS, NUMERIC, RESOURCE_TITLES (+14 more)
 
-### Community 26 - "test_reports_localization.py"
-Cohesion: 0.08
-Nodes (33): GuardianLink, _execute_worker(), render_pdf(), render(), ctx(), test_active_term_and_switcher(), test_all_family_routes(), test_pdf_requires_parent_selected_child() (+25 more)
+### Community 26 - "test_family_portal.py"
+Cohesion: 0.15
+Nodes (15): GuardianLink, ctx(), test_active_term_and_switcher(), test_all_family_routes(), test_pdf_requires_parent_selected_child(), test_responsive_report_and_navigation(), publish(), test_publish_and_generate_snapshot_pdf() (+7 more)
 
-### Community 27 - "forms/academic.py"
-Cohesion: 0.11
-Nodes (29): fill_choices(), assignment_new(), add_offering(), confirm_link(), create_link(), directory(), editor(), enroll() (+21 more)
+### Community 27 - "setup.py"
+Cohesion: 0.15
+Nodes (19): fill_choices(), import_last_date(), import_local_time(), last_included_date(), report_decimal(), add_offering(), create_link(), dashboard() (+11 more)
 
-### Community 28 - "test_migrations.py"
-Cohesion: 0.08
-Nodes (13): AdminAction, AuthThrottle, test_migration_missing_owner_and_wrong_database(), test_migration_requires_separate_owner_identity(), test_populated_downgrade_preserves_history(), test_populated_session_downgrade_refused(), test_stage3_upgrade_preserves_stage2_data(), test_stage3b_downgrade_refuses_attempt_history() (+5 more)
+### Community 28 - "User"
+Cohesion: 0.36
+Nodes (3): User, test_populated_downgrade_preserves_history(), test_password_hashing_and_normalized_login()
 
 ### Community 29 - "ui.tsx"
 Cohesion: 0.15
 Nodes (20): AcademicDashboard(), CATALOGS, generateMetadata(), Row(), Task(), SuperDashboard(), WorkspaceError(), generateMetadata() (+12 more)
 
 ### Community 30 - "grading_service/__init__.py"
-Cohesion: 0.05
-Nodes (130): can_teacher_manage_slot(), now_utc(), active(), add_offering(), audit(), class_scope(), confirm_link(), curriculum_scope() (+122 more)
+Cohesion: 0.13
+Nodes (47): CorrectionRequest, now_utc(), calculate_k12(), calculate_short_course(), identifier(), log_audit(), max_result_cells(), number() (+39 more)
 
 ### Community 31 - "conftest.py"
 Cohesion: 0.10
@@ -268,13 +276,13 @@ Nodes (10): academic_fixture(), clean_application_environment(), mfa_key_file(),
 Cohesion: 0.17
 Nodes (17): generateMetadata(), RootLayout(), viewport, AppShell(), ICONS, NavLinks(), SignOut(), KHMER (+9 more)
 
-### Community 33 - "Decimal"
-Cohesion: 0.23
-Nodes (9): competition_ranks(), decimal_value(), letter_grade(), _percentage(), round_average(), term_average(), test_competition_rank_ties_use_published_precision(), test_normalized_subject_and_coefficients() (+1 more)
+### Community 33 - "models/__init__.py"
+Cohesion: 0.18
+Nodes (19): AcademicYear, Classroom, Curriculum, CurriculumSubject, GradeLevel, Subject, Term, Identity (+11 more)
 
 ### Community 34 - "role_required"
-Cohesion: 0.14
-Nodes (26): failure(), assessment_form(), confirm_grade_correction(), confirm_publication(), download_class_reports(), download_report(), edit_assessment(), edit_policy() (+18 more)
+Cohesion: 0.10
+Nodes (36): failure(), assessment_form(), confirm_grade_correction(), confirm_publication(), download_class_reports(), download_report(), edit_assessment(), edit_policy() (+28 more)
 
 ### Community 35 - "frontend"
 Cohesion: 0.11
@@ -285,12 +293,12 @@ Cohesion: 0.09
 Nodes (21): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+13 more)
 
 ### Community 37 - "blueprints/admin_super.py"
-Cohesion: 0.16
-Nodes (22): grading_home(), publications(), reports(), dashboard(), audit_logs(), confirm_action(), create_user(), dashboard() (+14 more)
+Cohesion: 0.17
+Nodes (18): audit_logs(), confirm_action(), create_user(), dashboard(), edit_user(), _prepare(), reset_password(), settings() (+10 more)
 
-### Community 38 - "portal.py"
-Cohesion: 0.06
-Nodes (52): attendance_context(), attendance_page(), download_report(), family_page(), latest_exam(), overview(), parent_dashboard(), published_context() (+44 more)
+### Community 38 - "test_idor_policies.py"
+Cohesion: 0.12
+Nodes (24): _actor(), can_teacher_grade_assessment(), can_user_view_student(), _id(), student_scope(), _teacher_assignments(), _today(), grade() (+16 more)
 
 ### Community 39 - "backup"
 Cohesion: 0.12
@@ -301,32 +309,32 @@ Cohesion: 0.13
 Nodes (16): context, dockerfile, build, web, build, cap_drop, image, mem_limit (+8 more)
 
 ### Community 41 - "config.py"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (6): BaseConfig, configure_app(), DevelopmentConfig, load_mfa_keys(), ProductionConfig, TestingConfig
 
 ### Community 42 - "local_db.py"
-Cohesion: 0.30
-Nodes (12): cmd_init(), cmd_seed_demo(), ensure_env_and_keys(), find_pg_bin(), main(), owner_url(), pg_is_running(), run_sql_script() (+4 more)
+Cohesion: 0.18
+Nodes (16): cmd_init(), cmd_seed_demo(), ensure_env_and_keys(), find_pg_bin(), main(), owner_url(), pg_is_running(), run_sql_script() (+8 more)
 
-### Community 43 - "academic_service.py"
-Cohesion: 0.13
-Nodes (17): build_term(), Term, ClassSection, TeachingAssignment, PolicySubject, Assessment, AttendanceRecord, AttendanceSession (+9 more)
+### Community 43 - "test_publication_revisions.py"
+Cohesion: 0.15
+Nodes (25): build_term(), ClassSection, TeachingAssignment, PolicySubject, Assessment, AttendanceRecord, AttendanceSession, Gradebook (+17 more)
 
 ### Community 44 - "getTranslator"
 Cohesion: 0.20
 Nodes (14): generateMetadata(), generateMetadata(), generateMetadata(), generateMetadata(), ReportsPage(), generateMetadata(), generateMetadata(), PortalReportsPage() (+6 more)
 
 ### Community 45 - "test_postgresql_privileges.py"
-Cohesion: 0.23
-Nodes (9): query(), test_audit_jsonb_append_and_snapshot_insert(), test_bootstrap_and_postmigration_are_idempotent(), test_failed_grant_review_rolls_back_privilege_changes(), test_grants_remove_accidental_public_and_runtime_audit_rights(), test_new_table_is_denied_before_and_after_grant_review(), test_runtime_connect_read_insert_update_and_sequence_privileges(), test_simultaneous_grant_passes_leave_audit_restricted() (+1 more)
+Cohesion: 0.16
+Nodes (11): query(), test_audit_jsonb_append_and_snapshot_insert(), test_bootstrap_and_postmigration_are_idempotent(), test_failed_grant_review_rolls_back_privilege_changes(), test_grants_remove_accidental_public_and_runtime_audit_rights(), test_new_table_is_denied_before_and_after_grant_review(), test_runtime_connect_read_insert_update_and_sequence_privileges(), test_runtime_denied_dangerous_privileges() (+3 more)
 
 ### Community 46 - "migrate"
 Cohesion: 0.13
 Nodes (15): depends_on, condition, db, cap_drop, command, depends_on, image, networks (+7 more)
 
-### Community 47 - "edit"
-Cohesion: 0.50
-Nodes (5): edit(), test_homeroom_requires_active_teacher_profile_and_compatible_account(), test_referenced_and_locked_setup_changes_rejected(), test_soft_archive_restore_stale_and_invalid_inputs(), values()
+### Community 47 - "test_admin_academic.py"
+Cohesion: 0.24
+Nodes (12): destination(), edit(), test_calendar_overlap_bounds_and_pagination(), test_domain_audit_failure_rolls_back_academic_operations(), test_enrollment_dates_capacity_and_concurrent_last_seat(), test_future_ended_segments_still_take_capacity_and_boundary_is_adjacent(), test_homeroom_requires_active_teacher_profile_and_compatible_account(), test_locked_term_denies_classes_enrollment_and_transfer() (+4 more)
 
 ### Community 48 - "nginx"
 Cohesion: 0.13
@@ -337,12 +345,16 @@ Cohesion: 0.13
 Nodes (15): web, NGINX_ENVSUBST_FILTER, SMS_PUBLIC_HOST, cap_add, cap_drop, depends_on, environment, image (+7 more)
 
 ### Community 50 - "production.py"
-Cohesion: 0.15
-Nodes (6): create_production_frontend_app(), __getattr__(), create_production_app(), load_signing_key(), trust_single_edge(), __getattr__()
+Cohesion: 0.12
+Nodes (7): create_production_frontend_app(), __getattr__(), create_production_app(), load_signing_key(), trust_single_edge(), render_type(), __getattr__()
 
 ### Community 51 - "create_frontend_app"
-Cohesion: 0.20
+Cohesion: 0.19
 Nodes (3): create_frontend_app(), register_api(), __getattr__()
+
+### Community 52 - "demo_seed.py"
+Cohesion: 0.14
+Nodes (10): mark_for(), publish_term(), post(), token(), seed_records(), ensure_account(), ensure_policy(), get_or_create() (+2 more)
 
 ### Community 53 - "next"
 Cohesion: 0.14
@@ -356,13 +368,13 @@ Nodes (3): purge_import_previews_command(), register_cli(), seed_initial_command
 Cohesion: 0.23
 Nodes (10): DAYS, generateMetadata(), PortalOverviewPage(), Row(), DAYS, generateMetadata(), PortalSchedulePage(), ChildSwitcher() (+2 more)
 
-### Community 56 - "pathlib"
-Cohesion: 0.15
-Nodes (4): main(), upgrade(), upgrade(), upgrade()
+### Community 56 - "test_reports_localization.py"
+Cohesion: 0.12
+Nodes (14): main(), render(), test_empty_round_trip_and_schema_parity(), short_html(), template(), test_local_khmer_fonts_and_short_template_render(), test_missing_or_symlink_font_fails_closed(), test_pdf_rejects_invalid_exact_subject_snapshot() (+6 more)
 
 ### Community 57 - "publication_service.py"
-Cohesion: 0.17
-Nodes (13): ResultPublication, TermResult, TermResultSubject, report_contract(), _collect(), digest(), _owned(), plain() (+5 more)
+Cohesion: 0.23
+Nodes (12): ResultPublication, TermResult, TermResultSubject, _collect(), digest(), _owned(), plain(), preview() (+4 more)
 
 ### Community 58 - "migrate"
 Cohesion: 0.14
@@ -384,21 +396,21 @@ Nodes (10): generateMetadata(), AttendanceSessionRow, AuditRow, GradebookRow, Le
 Cohesion: 0.24
 Nodes (8): generateMetadata(), ROLE_LABELS, dynamic, WorkspaceLayout(), ApiError, apiGet(), request(), SuperMetrics
 
-### Community 63 - "app/__init__.py"
-Cohesion: 0.20
-Nodes (3): register_transport_guard(), test_public_health_only(), test_undeclared_route_denied()
+### Community 63 - "create_app"
+Cohesion: 0.11
+Nodes (9): create_app(), register_transport_guard(), test_public_health_only(), test_undeclared_route_denied(), test_no_redirect_loop_when_auth_handlers_absent(), test_public_marker_cannot_expose_mfa(), test_private_key_file_permissions_and_invalid_keys(), test_login_helper_never_trusts_cookie_identity() (+1 more)
 
 ### Community 64 - "db"
 Cohesion: 0.17
 Nodes (12): environment, image, networks, restart, secrets, security_opt, volumes, POSTGRES_DB (+4 more)
 
 ### Community 65 - "cookie"
-Cohesion: 0.13
-Nodes (14): test_enrollment_dates_capacity_and_concurrent_last_seat(), worker(), worker(), cookie(), send(), stage(), test_concurrent_confirmation_is_idempotent(), execute() (+6 more)
+Cohesion: 0.18
+Nodes (10): worker(), ctx(), test_concurrent_correction_confirmation_is_idempotent(), send(), send(), worker(), cookie(), send() (+2 more)
 
-### Community 66 - "AssessmentMark"
-Cohesion: 0.22
-Nodes (10): calculate_short_course(), AssessmentMark, subject_average(), test_demo_letter_bands_at_thresholds(), test_k12_normalization_and_coefficient_weights(), test_short_course_normalizes_distinct_module_maxima(), test_short_course_weighted_percentage_and_pass_boundary(), test_calculation_examples_and_course_separation() (+2 more)
+### Community 66 - "academic_service.py"
+Cohesion: 0.19
+Nodes (27): active(), add_offering(), audit(), confirm_link(), _dependent_sections(), editable_term(), _exists(), get_row() (+19 more)
 
 ### Community 68 - "backup"
 Cohesion: 0.20
@@ -452,9 +464,9 @@ Nodes (11): logging, logging, logging, driver, options, logging, logging, max-fi
 Cohesion: 0.50
 Nodes (3): PYTHONDONTWRITEBYTECODE, test_backend.sh script, SMS_TEST_PG_BIN
 
-### Community 81 - "test_production_deployment.py"
-Cohesion: 0.25
-Nodes (4): test_backup_and_restore_in_private_postgres(), test_compose_resolves_private_db_and_separate_secret_mounts(), test_nginx_host_template_rejects_unsafe_values(), test_production_wsgi_trusts_only_configured_edge()
+### Community 81 - "forms/academic.py"
+Cohesion: 0.11
+Nodes (13): ActiveForm, CurriculumForm, EditorForm, GradeForm, reference(), RoomForm, SectionForm, SubjectForm (+5 more)
 
 ### Community 96 - "environment"
 Cohesion: 0.24
@@ -462,7 +474,11 @@ Nodes (10): DATABASE_URL, PGPASSFILE, SMS_ENV, SMS_MFA_KEY_FILE, SMS_MIGRATION_D
 
 ### Community 97 - "decorators.py"
 Cohesion: 0.22
-Nodes (6): _declare(), public(), decorate(), wrapped(), decorate(), wrapped()
+Nodes (7): decorate(), _declare(), public(), decorate(), wrapped(), decorate(), wrapped()
+
+### Community 98 - "blueprints/auth.py"
+Cohesion: 0.17
+Nodes (15): change_password(), complete(), dashboard(), login(), logout(), mfa_setup(), mfa_verify(), stale_authentication() (+7 more)
 
 ### Community 99 - "edge_net"
 Cohesion: 0.22
@@ -480,29 +496,41 @@ Nodes (8): volumes, create_host_path, volumes, bind, read_only, source, target, 
 Cohesion: 0.50
 Nodes (8): healthcheck, healthcheck, interval, retries, start_period, test, timeout, healthcheck
 
-### Community 103 - "publish_term"
-Cohesion: 0.67
-Nodes (3): publish_term(), post(), token()
+### Community 103 - "portal.py"
+Cohesion: 0.19
+Nodes (15): attendance_context(), attendance_page(), download_report(), family_page(), latest_exam(), overview(), parent_dashboard(), published_context() (+7 more)
+
+### Community 104 - "pdf_service.py"
+Cohesion: 0.19
+Nodes (16): version(), report_scope(), class_scope(), display(), download(), download_class(), _execute_worker(), _load() (+8 more)
+
+### Community 105 - "row_scope"
+Cohesion: 0.20
+Nodes (10): class_scope(), curriculum_scope(), enrollment_scope(), resource_scope(), row_scope(), assessment_scope(), class_scope(), policy_scope() (+2 more)
+
+### Community 106 - "execute_admin_action"
+Cohesion: 0.32
+Nodes (8): _account_audit_fields(), execute_admin_action(), _next_user_code(), normalize_login(), prepare_admin_action(), _revoke_account_access(), _validate_admin_payload(), _validate_target()
 
 ## Knowledge Gaps
 - **4 isolated node(s):** `PGCONNECT_TIMEOUT`, `PYTHONDONTWRITEBYTECODE`, `SMS_TEST_PG_BIN`, `RFC-6238`
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 597 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 627 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `role_required()` connect `blueprints/admin_super.py` to `role_required`, `role_required`, `admin_academic/imports.py`, `admin_academic/scheduling.py`, `decorators.py`, `portal.py`, `teacher.py`, `security_app`, `test_authentication.py`, `identity_service.py`, `create_frontend_app`, `test_no_redirect_loop_when_auth_handlers_absent`, `forms/academic.py`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+- **Why does `role_required()` connect `admin_academic/scheduling.py` to `role_required`, `role_required`, `admin_academic/imports.py`, `blueprints/auth.py`, `blueprints/admin_super.py`, `teacher.py`, `portal.py`, `decorators.py`, `security_app`, `test_authentication.py`, `test_idor_policies.py`, `create_frontend_app`, `get`, `setup.py`, `create_app`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **What connects `PGCONNECT_TIMEOUT`, `PYTHONDONTWRITEBYTECODE`, `SMS_TEST_PG_BIN` to the rest of the system?**
   _4 weakly-connected nodes found - possible missing edges._
 - **Should `test_csv_import.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.10119047619047619 - nodes in this community are weakly interconnected._
-- **Why does `create_app()` connect `create_app` to `role_required`, `role_required`, `security_app`, `test_authentication.py`, `test_public_metadata_never_bypasses_csrf`, `config.py`, `academic_service.py`, `test_postgresql_privileges.py`, `security/sessions.py`, `production.py`, `cli.py`, `test_no_redirect_loop_when_auth_handlers_absent`, `conftest.py`, `app/__init__.py`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+  _Cohesion score 0.059940059940059943 - nodes in this community are weakly interconnected._
+- **Why does `create_app()` connect `create_app` to `models/__init__.py`, `role_required`, `security_app`, `test_authentication.py`, `config.py`, `create_app`, `test_safe_error_pages_and_headers`, `test_postgresql_privileges.py`, `security/sessions.py`, `production.py`, `cli.py`, `get`, `conftest.py`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `role_required` be split into smaller, more focused modules?**
-  _Cohesion score 0.051590483827853514 - nodes in this community are weakly interconnected._
-- **Why does `object_required()` connect `role_required` to `role_required`, `admin_academic/scheduling.py`, `admin_academic/imports.py`, `decorators.py`, `blueprints/admin_super.py`, `portal.py`, `teacher.py`, `security_app`, `test_authentication.py`, `forms/academic.py`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+  _Cohesion score 0.07020408163265306 - nodes in this community are weakly interconnected._
+- **Why does `sign_in()` connect `test_authentication.py` to `test_csv_import.py`, `cookie`, `admin_academic/scheduling.py`, `test_idor_policies.py`, `test_attendance_workflow.py`, `post`, `test_admin_super.py`, `test_publication_revisions.py`, `test_admin_academic.py`, `test_schedule_conflicts.py`, `get`, `test_reports_localization.py`, `test_family_portal.py`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `admin_academic/scheduling.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.0960960960960961 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._

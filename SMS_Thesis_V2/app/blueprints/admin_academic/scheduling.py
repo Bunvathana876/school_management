@@ -324,4 +324,24 @@ def attendance_summary(student_id, term_id):
     return render_template(
         "admin_academic/attendance_summary.html",
         result=attendance.calculate_student_attendance(student_id, term_id),
+        student_id=student_id,
+        term_id=term_id,
+    )
+
+
+@bp.get("/attendance/students/<int:student_id>/<int:term_id>/export.csv")
+@role_required("academic_admin")
+@object_required(attendance.summary_scope)
+def attendance_summary_export(student_id, term_id):
+    result = attendance.calculate_student_attendance(student_id, term_id)
+    content = attendance.export_student_attendance_csv(result)
+    return Response(
+        content,
+        mimetype="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="sms-attendance-{result["student_code"]}-term-{term_id}.csv"'
+            ),
+            "Cache-Control": "private, no-store",
+        },
     )

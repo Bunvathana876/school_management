@@ -42,6 +42,7 @@ from app.services.attendance_service.summary import (
     _calculate_student_attendance,
     _summary_eligible,
     calculate_student_attendance,
+    export_student_attendance_csv,
     summary_scope,
 )
 
@@ -60,6 +61,7 @@ __all__ = [
     "correction_editor",
     "correction_review",
     "correction_scope",
+    "export_student_attendance_csv",
     "list_sessions",
     "open_occurrence",
     "prepare_correction",
