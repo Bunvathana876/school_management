@@ -36,6 +36,7 @@ const FLASK_PATHS = [
 ];
 
 const config: NextConfig = {
+  ...(process.env.NEXT_STANDALONE === "1" ? { output: "standalone" } : {}),
   poweredByHeader: false,
   reactStrictMode: true,
   // The proxy decides nothing about access; Flask enforces every rule.

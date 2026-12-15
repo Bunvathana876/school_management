@@ -40,13 +40,13 @@
 
     <div class="sidebar-footer">
       <div class="sidebar-user">
-        <span>Signed in</span>
+        <span>Signed in as</span>
         <strong>{{ g.sms_identity.user.user_code }}</strong>
       </div>
       <div class="sidebar-actions">
         <a class="btn-sidebar" href="{{ url_for('auth.change_password') }}">
           {{ icon('key', 'icon-sm') }}
-          <span>Password</span>
+          <span>Change password</span>
         </a>
         <form method="post" action="{{ url_for('auth.logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
