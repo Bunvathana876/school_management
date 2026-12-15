@@ -4,10 +4,6 @@ I am building a web app that helps a school keep its everyday work in one place.
 
 This project is a **working demonstration**, built with private schools in Cambodia in mind. It uses example people and school records, not real student data. The interface supports English and Khmer.
 
-![Academic administrator dashboard with example school data](frontend/docs/screenshots/academic-admin-dashboard.png)
-
-*A preview of the academic administrator dashboard. All numbers shown are demo data.*
-
 ## What does it do?
 
 Imagine a school day:
@@ -36,11 +32,19 @@ The workspace adapts to mobile screens. Login and changes to school data use pro
 
 ## How is it built?
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+
 ```text
 Your browser → Next.js pages → Flask school rules → PostgreSQL database
 ```
 
-Next.js shows the dashboards and portals. Flask handles sign-in, permissions, forms, and school workflows. PostgreSQL stores the records. The browser uses one local address, and Next.js forwards requests to Flask behind the scenes.
+I use TypeScript, React, Next.js, and Tailwind CSS for the pages people see. Python and Flask handle sign-in, permissions, forms, and school workflows. PostgreSQL stores the records. The browser uses one local address, and Next.js forwards requests to Flask behind the scenes.
 
 For a closer look at the design and each role, read the [plain-English project guide](doce/PROJECT_GUIDE.md).
 
