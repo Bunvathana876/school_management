@@ -21,9 +21,9 @@ This checklist turns the system review into a step-by-step plan you can follow a
 ### 2. Set Up CI/CD with GitHub Actions
 **Why:** There is currently no `.github/workflows/` pipeline, so checks only run when you remember to run them manually.
 
-- [ ] Create `.github/workflows/ci.yml` triggered on `push` and `pull_request` to `main`.
-- [ ] Add a **Frontend** job that runs `npm ci`, `npm run typecheck`, `npm run lint`, and `npm run build` in `frontend/web`.
-- [ ] Add a **Backend & Integration** job with PostgreSQL 18 that runs `frontend/scripts/test_backend.sh` and `pytest integration/tests`.
+- [x] Create `.github/workflows/ci.yml` triggered on `push` and `pull_request` to `main`.
+- [x] Add a **Frontend** job that runs `npm ci`, `npm run typecheck`, `npm run lint`, and `npm run build` in `frontend/web`.
+- [x] Add a **Backend & Integration** job with PostgreSQL 18 that runs `frontend/scripts/test_backend.sh` and `pytest integration/tests`.
 - [ ] Verify the workflow passes on GitHub and optionally enable branch protection on `main`.
 
 **Done when:** Every push and pull request automatically runs frontend and backend checks on GitHub.
@@ -104,7 +104,7 @@ This checklist turns the system review into a step-by-step plan you can follow a
 | # | Item | Priority | Status |
 | --- | --- | --- | --- |
 | 1 | Production Docker for Next.js + Flask | High | Done |
-| 2 | GitHub Actions CI/CD | High | Not started |
+| 2 | GitHub Actions CI/CD | High | Done (verify first GitHub run) |
 | 3 | Playwright E2E tests | Medium | Done |
 | 4 | Hybrid UI consistency | Medium | Done |
 | 5 | Refactor large backend files | Medium | Done |

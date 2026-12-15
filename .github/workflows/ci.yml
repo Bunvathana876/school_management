@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (typecheck, lint, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Next.js production build
+        run: npm run build
+
+  backend:
+    name: Backend & Integration (PostgreSQL 18)
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      SMS_TEST_PG_BIN: /usr/lib/postgresql/18/bin
+      PG_BIN: /usr/lib/postgresql/18/bin
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: frontend/requirements.txt
+
+      - name: Install PostgreSQL 18 and WeasyPrint system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            curl ca-certificates gnupg \
+            fonts-noto-core libpango-1.0-0 libpangocairo-1.0-0 \
+            libpangoft2-1.0-0 libharfbuzz0b libharfbuzz-subset0 libfontconfig1
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-18
+          # Stop the system service; tests manage isolated per-run clusters.
+          sudo systemctl stop postgresql || true
+
+      - name: Create frontend virtualenv and install requirements
+        run: |
+          python -m venv frontend/.venv
+          frontend/.venv/bin/python -m pip install --upgrade pip
+          frontend/.venv/bin/python -m pip install -r frontend/requirements.txt
+
+      - name: Run backend regression suite (SMS_Thesis_V2)
+        run: frontend/scripts/test_backend.sh
+
+      - name: Initialize local demo DB and run integration suite
+        working-directory: frontend
+        run: |
+          .venv/bin/python -B scripts/local_db.py init
+          .venv/bin/python -B scripts/local_db.py seed-demo
+          .venv/bin/python -B -m pytest -q -p no:cacheprovider integration/tests
+
+  docker-config:
+    name: Docker Compose validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate unified docker-compose.yml
+        run: docker compose --env-file .env.production.example --profile operations config --quiet
