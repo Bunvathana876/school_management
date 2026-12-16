@@ -73,7 +73,7 @@ export default async function AcademicDashboard() {
                 <dt>
                   <a
                     href={`/admin/academic/resources/${item.key}`}
-                    className="text-brand hover:underline"
+                    className="inline-flex min-h-11 items-center font-medium text-brand hover:underline"
                   >
                     {tr(item.label)}
                   </a>
@@ -96,7 +96,7 @@ export default async function AcademicDashboard() {
           </dl>
           <a
             href="/admin/academic/publications"
-            className="mt-3 inline-block text-sm text-brand underline"
+            className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand underline"
           >
             {tr("Publication workflow")} →
           </a>
@@ -120,11 +120,11 @@ function Task({
   return (
     <a
       href={href}
-      className="rounded-lg border border-line bg-white p-4 hover:border-brand focus-visible:outline-2"
+      className="rounded-xl border border-line bg-white p-5 shadow-sm transition-colors hover:border-brand hover:bg-brand/5 focus-visible:outline-2"
     >
       <span className="block text-3xl font-semibold tabular-nums">{count}</span>
       <span className="mt-1 block text-sm text-muted">{label}</span>
-      <span className="mt-3 block text-sm font-medium text-brand">{action} →</span>
+      <span className="mt-3 block text-sm font-semibold text-brand">{action} →</span>
     </a>
   );
 }

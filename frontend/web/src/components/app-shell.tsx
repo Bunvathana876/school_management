@@ -52,7 +52,7 @@ function NavLinks({ nav, locale, onNavigate }: { nav: NavGroup[]; locale: Locale
     <nav aria-label={translate(locale, "Primary")}>
       {nav.map((group) => (
         <div key={group.group} className="mb-5">
-          <p className="px-3 pb-1.5 text-xs font-semibold tracking-wide text-white/50 uppercase">
+          <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.08em] text-white/55 uppercase">
             {group.group}
           </p>
           <ul>
@@ -64,13 +64,13 @@ function NavLinks({ nav, locale, onNavigate }: { nav: NavGroup[]; locale: Locale
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={item.active ? "page" : undefined}
-                    className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm ${
+                    className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                       item.active
-                        ? "bg-brand text-white"
-                        : "text-white/80 hover:bg-white/10"
+                        ? "bg-brand font-medium text-white"
+                        : "text-white/80 hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    <Icon className="size-4 shrink-0" aria-hidden />
+                    <Icon className="size-[18px] shrink-0" aria-hidden />
                     <span>{item.label}</span>
                   </a>
                 </li>
@@ -112,7 +112,7 @@ function SignOut({ locale }: { locale: Locale }) {
       <button
         type="submit"
         disabled={busy}
-        className="flex w-full items-center gap-2 rounded-md border border-white/15 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+        className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-60"
       >
         <LogOut className="size-4" aria-hidden />
         {translate(locale, "Sign out")}
@@ -131,6 +131,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const navigationDialog = useRef<HTMLDialogElement>(null);
+  const [navigationOpen, setNavigationOpen] = useState(false);
   const closeNavigation = () => navigationDialog.current?.close();
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 64rem)");
@@ -146,8 +147,8 @@ export function AppShell({
 
   const identity = (
     <div className="border-t border-white/10 p-3">
-      <p className="px-3 pb-2 text-xs text-white/50">
-        {tr("Signed in as")} <span className="font-medium text-white/80">{user.user_code}</span>
+      <p className="px-3 pb-3 text-xs text-white/60">
+        {tr("Signed in as")} <span className="font-semibold text-white">{user.user_code}</span>
       </p>
       <div className="space-y-2 px-0">
         <label className="block px-3 text-xs text-white/70">
@@ -159,7 +160,7 @@ export function AppShell({
               document.cookie = `${LANGUAGE_COOKIE}=${event.target.value}; Path=/; Max-Age=31536000; SameSite=Lax`;
               window.location.reload();
             }}
-            className="w-full rounded-md border border-white/15 bg-navy px-2 py-2 text-sm text-white"
+            className="min-h-11 w-full rounded-lg border border-white/20 bg-navy px-3 py-2 text-sm text-white"
           >
             <option value="en">English</option>
             <option value="km">ខ្មែរ</option>
@@ -167,7 +168,7 @@ export function AppShell({
         </label>
         <a
           href="/change-password"
-          className="flex items-center gap-2 rounded-md border border-white/15 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+          className="flex min-h-11 items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white"
         >
           <KeyRound className="size-4" aria-hidden />
           {tr("Change password")}
@@ -178,8 +179,8 @@ export function AppShell({
   );
 
   const brand = (
-    <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-4">
-      <span className="grid size-8 shrink-0 place-items-center rounded bg-brand text-xs font-bold text-white">
+    <div className="flex items-center gap-3 border-b border-white/10 px-4 py-4">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-xs font-bold text-white">
         SMS
       </span>
       <span className="leading-tight">
@@ -194,27 +195,19 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-dvh flex-col lg:flex-row">
-      {/* Compact header: mobile menu button and role. */}
-      <header className="flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 lg:hidden">
-        <button
-          type="button"
-          onClick={() => navigationDialog.current?.showModal()}
-          aria-label={tr("Open navigation")}
-          aria-haspopup="dialog"
-          aria-controls="mobile-navigation"
-          className="rounded-md border border-line p-2 text-navy"
-        >
-          <Menu className="size-5" aria-hidden />
-        </button>
-        <span className="text-sm font-semibold text-navy">{locale === "km" ? user.role_label_kh : user.role_label_en}</span>
-      </header>
+    <div className="min-h-dvh lg:flex">
+      <a
+        href="#main-content"
+        className="sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:not-sr-only focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-navy"
+      >
+        {tr("Skip to content")}
+      </a>
 
-      <aside className="hidden w-64 shrink-0 flex-col justify-between bg-navy lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col justify-between bg-navy lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto">
         <div>
           {brand}
-          <div className="px-2 py-4">
-            <p className="px-3 pb-4">
+          <div className="px-2 py-5">
+            <p className="px-3 pb-5">
               <span className="block text-sm font-semibold text-white">
                 {locale === "km" ? user.role_label_kh : user.role_label_en}
               </span>
@@ -228,16 +221,53 @@ export function AppShell({
         {identity}
       </aside>
 
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b border-line bg-white px-4 py-2 lg:static lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                navigationDialog.current?.showModal();
+                setNavigationOpen(true);
+              }}
+              aria-label={tr("Open navigation")}
+              aria-haspopup="dialog"
+              aria-controls="mobile-navigation"
+              aria-expanded={navigationOpen}
+              className="grid size-11 shrink-0 place-items-center rounded-lg border border-line text-navy hover:bg-shell lg:hidden"
+            >
+              <Menu className="size-5" aria-hidden />
+            </button>
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
+                {tr("School Management")}
+              </p>
+              <p className="truncate text-sm font-semibold text-navy">
+                {locale === "km" ? user.role_label_kh : user.role_label_en}
+              </p>
+            </div>
+          </div>
+          <span className="rounded-lg border border-line bg-shell px-3 py-1.5 text-xs font-semibold text-navy">
+            {user.user_code}
+          </span>
+        </header>
+
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[82rem] scroll-mt-16 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {children}
+        </main>
+      </div>
+
       <dialog
         ref={navigationDialog}
         id="mobile-navigation"
         aria-label={tr("Mobile navigation")}
+        onClose={() => setNavigationOpen(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) closeNavigation();
         }}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-navy/50 lg:hidden"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-navy/60 lg:hidden"
       >
-        <div className="flex h-full w-72 max-w-[85vw] flex-col justify-between overflow-y-auto bg-navy">
+        <div className="flex h-full w-80 max-w-[88vw] flex-col justify-between overflow-y-auto bg-navy shadow-xl">
           <div>
             <div className="flex items-center justify-between border-b border-white/10 pr-2">
               <div className="flex-1">{brand}</div>
@@ -246,20 +276,18 @@ export function AppShell({
                 onClick={closeNavigation}
                 aria-label={tr("Close navigation")}
                 autoFocus
-                className="rounded-md p-2 text-white/70"
+                className="grid size-11 place-items-center rounded-lg text-white/80 hover:bg-white/10"
               >
                 <X className="size-5" aria-hidden />
               </button>
             </div>
-            <div className="px-2 py-4">
+            <div className="px-2 py-5">
               <NavLinks nav={nav} locale={locale} onNavigate={closeNavigation} />
             </div>
           </div>
           {identity}
         </div>
       </dialog>
-
-      <main className="min-w-0 flex-1 px-4 py-6 lg:px-8">{children}</main>
     </div>
   );
 }

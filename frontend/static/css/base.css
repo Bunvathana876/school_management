@@ -407,7 +407,7 @@ pre {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  min-block-size: 36px;
+  min-block-size: 44px;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-sm);
   color: rgba(255, 255, 255, 0.8);
@@ -469,7 +469,7 @@ pre {
   justify-content: flex-start;
   gap: 0.5rem;
   inline-size: 100%;
-  min-block-size: 38px;
+  min-block-size: 44px;
   padding: 0.5rem 0.75rem;
   font-family: inherit;
   font-size: 0.875rem;

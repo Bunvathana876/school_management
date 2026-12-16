@@ -41,6 +41,7 @@ const KHMER: Record<string, string> = {
   "Close navigation": "បិទម៉ឺនុយ",
   "Mobile navigation": "ម៉ឺនុយទូរស័ព្ទ",
   "Primary": "ម៉ឺនុយមេ",
+  "Skip to content": "រំលងទៅមាតិកា",
   "Signed in as": "បានចូលជា",
   "Select a child": "ជ្រើសរើសកូន",
   "Child": "កូន",
