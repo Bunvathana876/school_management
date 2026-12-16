@@ -2,6 +2,8 @@
 
 All results below are from commands actually executed on 2026-12-07 against the
 real Flask backend and a real local PostgreSQL 18 database. Nothing is simulated.
+This is historical evidence. For the current combined Docker stack, CI, browser
+tests, and remaining release steps, see the [update roadmap](../../docs/UPDATE_ROADMAP.md).
 
 ## Automated tests
 
@@ -134,11 +136,12 @@ authenticated page. Changed to `group['items']`. This is inside the authorized
 * The previous Jinja frontend (`templates/`, `static/`) is intentionally kept as
   a working fallback until the migration is accepted. It is served by the same
   Flask app, so both frontends work.
-* `run.py` is development-only (loopback, no debug). Production still requires
-  the documented Gunicorn + Nginx + TLS deployment in `SMS_Thesis_V2`. The
-  same-origin proxy must terminate TLS and preserve the session cookie there.
+* `run.py` is development-only (loopback, no debug). The later root
+  `docker-compose.yml` includes Next.js, Flask, Nginx, and PostgreSQL; a live
+  school deployment and restore drill remain unverified.
 * The local database is a disposable cluster under `frontend/.runtime/`; it is
   not a production datastore and holds only synthetic data.
 * macOS occupies port 3000 (AirPlay), so the app runs on 3100.
-* Playwright is not a project dependency; screenshots were captured with a
-  scratch `playwright-core` driving the installed Google Chrome.
+* The screenshots for this 2026-12-07 check were captured with a scratch
+  `playwright-core` driving the installed Google Chrome. Playwright was added
+  as a project dev dependency later.

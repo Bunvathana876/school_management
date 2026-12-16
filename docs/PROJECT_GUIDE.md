@@ -1,6 +1,6 @@
 # School Management System: project guide
 
-This guide describes what is implemented in this repository as of 12 December 2026. It is a school management demonstration with separate workspaces for administrators, teachers, students, and parents. The example data and report cards are **synthetic**; they are not approved school records.
+This guide describes what is implemented in this repository as of 16 December 2026. It is a school management demonstration with separate workspaces for administrators, teachers, students, and parents. The example data and report cards are **synthetic**; they are not approved school records.
 
 ## The short explanation
 
@@ -39,10 +39,10 @@ The original backend can also run by itself on port `5000`. The combined fronten
 | Authentication | Flask-Login, server-side sessions, PyOTP | Manages login and multi-factor authentication. |
 | Form protection | Flask-WTF, WTForms | Validates forms and checks CSRF tokens on writes. |
 | Reports | WeasyPrint | Generates sample PDF reports. |
-| Tests | pytest, TypeScript, ESLint, Next.js build | Checks backend behavior and frontend code. |
-| Backend deployment files | Docker Compose, Gunicorn, Nginx | Describe a production backend setup; they do not deploy the Next.js app by themselves. |
+| Tests | pytest, TypeScript, ESLint, Next.js build, Playwright | Checks backend behavior, frontend code, and selected browser flows. |
+| Deployment files | Docker Compose, Nginx, Gunicorn | Connect Next.js, Flask, and PostgreSQL in one stack; a live school host still needs verification. |
 
-Versions come from [Python requirements](../SMS_Thesis_V2/requirements.txt) and [frontend package.json](../frontend/web/package.json). The deployment setup is in [docker-compose.yml](../SMS_Thesis_V2/docker-compose.yml).
+Versions come from [Python requirements](../SMS_Thesis_V2/requirements.txt) and [frontend package.json](../frontend/web/package.json). The combined deployment setup is in the root [docker-compose.yml](../docker-compose.yml).
 
 ## What each person can do
 
@@ -77,6 +77,7 @@ This is a **hybrid interface**: some pages are Next.js pages and some are Flask 
 | `frontend/web/src/app/` | Next.js pages. |
 | `frontend/web/src/components/` | Shared interface components. |
 | `frontend/scripts/` | Local database and test helpers. |
+| `.github/workflows/` | Automated checks for pushes and pull requests. |
 
 ## Run it locally
 
@@ -93,12 +94,14 @@ cd web
 npm ci
 ```
 
-Start two terminals from the repository root:
+From the repository root, start both servers with `./scripts/dev.sh` (or `make dev`). You can also start them in two terminals from the repository root:
 
 ```bash
 # Terminal 1: Flask
 cd frontend && source .venv/bin/activate && python run.py
+```
 
+```bash
 # Terminal 2: Next.js
 cd frontend/web && npm run dev
 ```
@@ -109,8 +112,8 @@ Open `http://127.0.0.1:3100`. The demo account details are generated locally in 
 
 - The local database and accounts are for demonstrations. They are not a production school database.
 - School grading rules, report format, and some policy decisions still need approval by the intended school. PDF report cards are marked **Sample / Demonstration**.
-- The repository contains a Docker Compose setup for the original Flask backend. A combined Next.js production deployment still needs its own setup and verification.
+- The root Docker Compose stack includes Next.js, Flask, Nginx, and PostgreSQL. Local container checks have been recorded, but a live school host, backup restore, and full HTTPS role workflows have not been verified for release.
 - English and Khmer can be selected in the Next.js workspace; Flask forms and PDFs keep their own existing presentation.
-- In the latest local checks for this guide's codebase, 699 backend tests and 71 integration tests passed; frontend type checking, linting, and production build also passed. These checks do not replace testing with real school users or a production deployment.
+- GitHub Actions runs backend, integration, frontend, and Compose configuration checks. Playwright smoke tests are available with `npm run test:e2e` against a seeded app; they are not in the current CI workflow. These checks do not replace a school pilot or a live deployment check.
 
-For more detail, read [frontend verification](../frontend/docs/VERIFICATION.md) and the [backend README](../SMS_Thesis_V2/README.md).
+For the remaining work in order, read the [update roadmap](UPDATE_ROADMAP.md) and [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md). Earlier verification details are in [frontend verification](../frontend/docs/VERIFICATION.md) and the [backend README](../SMS_Thesis_V2/README.md).

@@ -1,112 +1,75 @@
-# System Update Roadmap
+# School Management System: next steps
 
-This checklist turns the system review into a step-by-step plan you can follow and check off as you upgrade the School Management System from a working prototype to a production-ready app.
+Checked on 16 December 2026. The app is a working demonstration with synthetic data. Use the steps below before a school puts real student records into it. The [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md) is the place to record approvals and pilot results.
 
----
+## What is already in place
 
-## Priority 1 — High Priority (Production & Safety Foundation)
+- The root [Docker Compose stack](../docker-compose.yml) connects Nginx, Next.js, Flask, and PostgreSQL. Local container and HTTPS infrastructure checks are recorded; a live production host has not been verified.
+- [GitHub Actions](../.github/workflows/ci.yml) runs backend and integration tests with PostgreSQL 18, frontend typecheck/lint/build, and Compose configuration validation on pushes and pull requests. [Run 49727672429](https://github.com/Bunvathana876/school_management/actions/runs/49727672429) passed for commit `d03e3f4`.
+- [Playwright smoke tests](../frontend/web/e2e/smoke.spec.ts) cover anonymous redirect, academic admin MFA, teacher page views, a student denied access to an admin endpoint, and student/parent PDF downloads. They can be run with `npm run test:e2e` after starting a seeded app. They are not part of the current GitHub Actions workflow.
+- The Flask and Next.js interfaces have a shared visual style. Large backend modules were split into smaller files. Local development can start with `./scripts/dev.sh` or `make dev`.
 
-### 1. Add Next.js to Production Docker Deployment
-**Why:** `SMS_Thesis_V2/docker-compose.yml` currently deploys only Flask, Nginx, and PostgreSQL. The Next.js frontend (`frontend/web`) and integration layer (`frontend/frontend_app.py`) are not wired into the production container setup yet.
+## Step 1 — Approve the school's rules
 
-- [x] Create a production `Dockerfile` for `frontend/web` (multi-stage build with `npm ci` and `npm run build`).
-- [x] Add a `frontend` (Next.js) service and integration-enabled Flask service to a unified `docker-compose.yml`.
-- [x] Configure Nginx to terminate TLS and route traffic cleanly to Next.js / Flask while preserving `X-Forwarded-Proto`, `Host`, and `HttpOnly` / `SameSite=Strict` cookies.
-- [x] Test the full stack locally with Docker (`docker compose up --build`) and verify login, MFA, PDF downloads, and role restrictions over HTTPS. *(Verified container builds, read-only/non-root startup, TLS SNI enforcement, HTTP->HTTPS 308 redirect, `/health`, `/login`, Next.js static assets, and Next.js SSR -> Nginx:8080 -> Flask bridge.)*
+**Owner:** School academic director and principal, with the developer recording the decisions.
 
-**Done when:** One Docker Compose setup runs Nginx + Next.js + Flask + PostgreSQL end-to-end without manual dev servers.
+1. Review the proposed K–12 grading formula, letter bands, ranking, and attendance rules. Review short-course rules only if short courses will be used.
+2. Review a Khmer/English sample report card and decide the exact text, fields, layout, and signatures.
+3. Record each approved rule, approver, and date in the [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md). Record any disagreement as an open decision.
 
----
+**Complete when:** The school has signed off on the rules and report layout. Until then, keep the sample report template and synthetic data.
 
-### 2. Set Up CI/CD with GitHub Actions
-**Why:** There is currently no `.github/workflows/` pipeline, so checks only run when you remember to run them manually.
+## Step 2 — Match approved rules and finish browser checks
 
-- [x] Create `.github/workflows/ci.yml` triggered on `push` and `pull_request` to `main`.
-- [x] Add a **Frontend** job that runs `npm ci`, `npm run typecheck`, `npm run lint`, and `npm run build` in `frontend/web`.
-- [x] Add a **Backend & Integration** job with PostgreSQL 18 that runs `frontend/scripts/test_backend.sh` and `pytest integration/tests`.
-- [x] Verify the workflow passes on GitHub and optionally enable branch protection on `main`. *(Verified green on GitHub Actions run `49726555621`: Backend & Integration on PostgreSQL 18, Frontend, and Docker Compose validation all passed.)*
+**Owner:** Developer. Use synthetic accounts and the seeded local database.
 
-**Done when:** Every push and pull request automatically runs frontend and backend checks on GitHub.
+1. Compare the signed school rules with the demonstration policy. If they differ, implement and test the approved rules without changing frozen or published history.
+2. Run the existing Playwright smoke suite against the local app with `cd frontend/web && npm run test:e2e`.
+3. Add and run a browser test that submits teacher attendance and verifies the saved result.
+4. Add and run a browser test that attempts to open another student's record using a changed object ID and confirms access is denied.
+5. On the combined Docker stack over HTTPS, verify login, MFA, a permitted PDF download, and a denied cross-role request. The recorded container checks so far cover infrastructure, not all four of these user flows.
+6. Save the commands, results, and any defects without credentials or real student data.
 
----
+**Complete when:** Each flow has recorded passing evidence, and any failures are fixed and rerun.
 
-## Priority 2 — Medium Priority (Quality, UX & Maintainability)
+## Step 3 — Run a school pilot
 
-### 3. Add Automated Frontend & End-to-End (E2E) Tests
-**Why:** `frontend/web/src` currently has `0` automated test files; browser checks were done manually.
+**Owner:** School representatives and the developer.
 
-- [x] Add Playwright (`@playwright/test`) as a dev dependency in `frontend/web` (or a dedicated `e2e/` folder).
-- [x] Write smoke E2E tests for core flows:
-  - [x] Anonymous user redirected to Flask login.
-  - [x] Admin login + MFA and dashboard load.
-  - [x] Cross-role access denial (e.g., student/parent cannot open another student's record).
-  - [x] Teacher attendance marking and gradebook view.
-  - [x] Student/parent report card PDF download.
-- [x] Run the E2E suite in CI or via a single `npm run test:e2e` command.
+1. Set up test accounts and synthetic records for all five roles. Do not import real students for the pilot.
+2. Give administrators, teachers, students, and parent representatives the tasks in the [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md). Run the pilot for one to two weeks.
+3. Record whether each task passed, what confused users, and any defect that needs a fix. Recheck fixed defects with the same role.
+4. Ask the school to accept the pilot or list the remaining changes before release.
 
-**Done when:** Core user journeys are verified automatically in a real browser.
+**Complete when:** The school accepts the tested workflows and the release-blocking issues are resolved.
 
----
+## Step 4 — Add an approved report template
 
-### 4. Smooth Out the Hybrid UI Experience
-**Why:** Next.js currently handles read-only dashboards and tables while create/edit/confirm forms jump back to Flask Jinja pages. This is safe, but can feel like two different apps to end users.
+**Owner:** Developer, after Steps 1 and 3.
 
-- [x] Audit visual differences between Flask Jinja pages and Next.js Tailwind pages (colors, spacing, fonts, header/sidebar).
-- [x] Align Flask template styling with the Next.js design system as a quick consistency pass.
-- [x] Decide which high-frequency forms (e.g., attendance marking, score entry) should stay on Flask vs. gradually migrate to Next.js while preserving CSRF and server-side authorization. *(Decision: Keep security-critical/CSRF forms on Flask Jinja with unified styling so zero-trust session/CSRF boundaries stay intact.)*
+1. Keep `k12-sample-v1` for existing sample publications. Create a separate version for the approved layout; do not rewrite published history.
+2. Use the school's signed rules and layout to implement the new report contract and publication selection. Remove the **Sample / Demonstration** banner only from the approved version.
+3. Test calculations, access control, historical sample downloads, Khmer rendering, and the new PDF output against the approved examples.
+4. Record the template version, approval, test commands, and results.
 
-**Done when:** Navigating between read views and forms feels consistent across desktop and mobile.
+**Complete when:** The school approves the generated PDF and the relevant tests pass.
 
----
+## Step 5 — Verify a real deployment before real data
 
-### 5. Refactor Large Backend Modules
-**Why:** A few backend files have grown past 1,000 lines, making them harder to read and maintain:
-- `SMS_Thesis_V2/app/services/grading_service.py` (~1,315 lines)
-- `SMS_Thesis_V2/app/blueprints/admin_academic.py` (~1,290 lines)
-- `SMS_Thesis_V2/app/services/attendance_service.py` (~1,011 lines)
+**Owner:** Deployment operator and school owner. The repository provides the stack; it does not provide a live host or school credentials.
 
-- [x] Split `admin_academic.py` into smaller blueprint modules by domain (e.g., setup/classes, enrollment, scheduling, grading/publication).
-- [x] Split `grading_service.py` and `attendance_service.py` into focused helper modules without changing public behavior.
-- [x] Re-run the full backend test suite (`frontend/scripts/test_backend.sh`) after each refactor to guarantee zero regressions.
+1. Prepare the target host, DNS name, TLS certificate, protected secret files, and a separate PostgreSQL data volume. Review the root [environment example](../.env.production.example) and [Compose stack](../docker-compose.yml).
+2. Build the images on the target architecture. Provision database roles, run migrations, and create the first admin through an approved procedure. Do not use the synthetic seed in production.
+3. Verify HTTPS, expected host and header checks, login and MFA, each role's permitted and denied requests, PDF downloads, and that Flask/PostgreSQL are not directly exposed.
+4. Configure encrypted backups and monitoring. Restore a backup into a separate empty database and confirm the restored data can be read.
+5. Record the release version, test results, operator, school acceptance, and a rollback plan before importing real records. The [backend deployment guide](../SMS_Thesis_V2/docs/STAGE_8B_DEPLOYMENT.md) provides detailed database and backup procedures; check them against the root combined stack.
 
-**Done when:** Each module has a single clear responsibility and all existing tests still pass.
+**Complete when:** The school and operator approve the host checks, restore drill, and release record. A green CI run alone does not complete this step.
 
----
+## Step 6 — Decide optional features after the pilot
 
-## Priority 3 — Before Real School Use (Policy & Features)
+- Decide whether to enable the built-in opt-in parent notification channel and who will operate its credentials.
+- Decide whether the school needs tuition or fee tracking. No fee module is included yet.
+- Ask office staff whether the existing timetable and attendance exports meet their needs.
 
-### 6. Real-School Readiness & High-Value Features
-**Why:** Technical quality is strong, but real schools require approved academic policies and practical day-to-day workflows.
-
-- [ ] Confirm the target school's official grading formula, passing rules, and Khmer/English report card layout. *(Checklist prepared in `docs/SCHOOL_PILOT_CHECKLIST.md`.)*
-- [ ] Remove the **Sample / Demonstration** watermark from generated PDF report cards once the school approves the format. *(Keep `k12-sample-v1` intact for existing snapshots; switch to `k12-official-v1` upon school sign-off.)*
-- [ ] Validate the prototype with real teachers, admins, and parents using test accounts and collect feedback. *(Pilot script prepared in `docs/SCHOOL_PILOT_CHECKLIST.md`.)*
-- [x] Plan and build foundational next-phase school features:
-  - [x] Parent/school notifications for absences or published results (`SMS_Thesis_V2/app/services/notification_service.py` — opt-in Telegram Bot & HTTPS webhook, zero-PII bilingual notices).
-  - [ ] Student tuition / fee payment tracking (if needed by the school — decision tracked in `docs/SCHOOL_PILOT_CHECKLIST.md`).
-  - [x] Printable class timetables (`/admin/academic/timetable/print`), timetable CSV export (`/admin/academic/timetable/export.csv`), and attendance summary CSV export (`/admin/academic/attendance/students/<student_id>/<term_id>/export.csv`).
-
-**Done when:** The school signs off on academic rules, report formats, and pilot testing.
-
----
-
-## Priority 4 — Quick Wins (Developer Experience)
-
-### 7. Repository & Local Dev Cleanups
-- [x] Rename the `doce/` folder to `docs/` and update links in `README.md`.
-- [x] Add a root `Makefile` or `./scripts/dev.sh` script to start both Flask and Next.js with a single command instead of two manual terminals.
-- [x] Keep the knowledge graph fresh by running `graphify update .` after code changes.
-
----
-
-## Progress Tracker
-
-| # | Item | Priority | Status |
-| --- | --- | --- | --- |
-| 1 | Production Docker for Next.js + Flask | High | Done |
-| 2 | GitHub Actions CI/CD | High | Done |
-| 3 | Playwright E2E tests | Medium | Done |
-| 4 | Hybrid UI consistency | Medium | Done |
-| 5 | Refactor large backend files | Medium | Done |
-| 6 | School policy sign-off & features | Pre-launch | Tech ready (awaiting school sign-off) |
-| 7 | `docs/` rename & one-command dev script | Quick win | Done |
+Record these choices in the [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md). They are separate from the release checks above unless the school makes one a requirement.

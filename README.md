@@ -28,7 +28,7 @@ The app checks each person's role before showing records or allowing changes. A 
 
 The workspace adapts to mobile screens. Login and changes to school data use protected forms. The local demo creates synthetic accounts and records so the roles can be explored.
 
-**This is not ready for real school records yet.** The intended school still needs to approve its academic rules and report formats. The combined app also needs a verified production deployment and testing with actual school users. All generated report cards are marked **Sample / Demonstration**.
+**This is not ready for real school records yet.** The combined Docker stack and automated checks are in place, but the intended school still needs to approve its academic rules and report formats, test the workflows with users, and verify a live deployment. All generated report cards are marked **Sample / Demonstration**. Follow the [remaining steps](docs/UPDATE_ROADMAP.md) and [school pilot checklist](docs/SCHOOL_PILOT_CHECKLIST.md).
 
 ## How is it built?
 
