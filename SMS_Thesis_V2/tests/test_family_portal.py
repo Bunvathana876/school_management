@@ -164,6 +164,7 @@ def test_active_term_and_switcher(auth_app):
 def test_responsive_report_and_navigation(ctx, tmp_path):
     """Measure a real Flask response at mobile and desktop widths in isolated Chromium."""
     import html
+    import os
     import re
     import shutil
     import subprocess
@@ -208,6 +209,7 @@ def test_responsive_report_and_navigation(ctx, tmp_path):
         [
             chrome or str(mac_chrome),
             "--headless",
+            *(["--no-sandbox", "--disable-dev-shm-usage"] if os.environ.get("CI") else []),
             "--disable-gpu",
             "--disable-background-networking",
             "--no-first-run",
