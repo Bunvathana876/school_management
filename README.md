@@ -46,7 +46,7 @@ Your browser → Next.js pages → Flask school rules → PostgreSQL database
 
 I use TypeScript, React, Next.js, and Tailwind CSS for the pages people see. Python and Flask handle sign-in, permissions, forms, and school workflows. PostgreSQL stores the records. The browser uses one local address, and Next.js forwards requests to Flask behind the scenes.
 
-For a closer look at the design and each role, read the [plain-English project guide](doce/PROJECT_GUIDE.md).
+For a closer look at the design and each role, read the [plain-English project guide](docs/PROJECT_GUIDE.md).
 
 ## Try it on your computer
 
@@ -63,7 +63,14 @@ cd web
 npm ci
 ```
 
-Then open **two terminals** in the repository folder:
+Then start both servers with one command from the repository folder:
+
+```bash
+./scripts/dev.sh
+# or: make dev
+```
+
+Or open **two terminals** if you prefer running them separately:
 
 ```bash
 # Terminal 1: start Flask
@@ -104,4 +111,4 @@ The backend tests use a disposable PostgreSQL database. See the [verification no
 | `frontend/integration/` | Read-only data endpoints for the Next.js pages. |
 | `frontend/web/` | The pages people see in their browser. |
 | `frontend/scripts/` | Local database and test helpers. |
-| `doce/` | A longer beginner-friendly project guide. |
+| `docs/` | Project guide, update roadmap, and school pilot checklist. |

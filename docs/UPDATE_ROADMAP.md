@@ -78,12 +78,12 @@ This checklist turns the system review into a step-by-step plan you can follow a
 ### 6. Real-School Readiness & High-Value Features
 **Why:** Technical quality is strong, but real schools require approved academic policies and practical day-to-day workflows.
 
-- [ ] Confirm the target school's official grading formula, passing rules, and Khmer/English report card layout. *(Checklist prepared in `doce/SCHOOL_PILOT_CHECKLIST.md`.)*
+- [ ] Confirm the target school's official grading formula, passing rules, and Khmer/English report card layout. *(Checklist prepared in `docs/SCHOOL_PILOT_CHECKLIST.md`.)*
 - [ ] Remove the **Sample / Demonstration** watermark from generated PDF report cards once the school approves the format. *(Keep `k12-sample-v1` intact for existing snapshots; switch to `k12-official-v1` upon school sign-off.)*
-- [ ] Validate the prototype with real teachers, admins, and parents using test accounts and collect feedback. *(Pilot script prepared in `doce/SCHOOL_PILOT_CHECKLIST.md`.)*
+- [ ] Validate the prototype with real teachers, admins, and parents using test accounts and collect feedback. *(Pilot script prepared in `docs/SCHOOL_PILOT_CHECKLIST.md`.)*
 - [x] Plan and build foundational next-phase school features:
   - [x] Parent/school notifications for absences or published results (`SMS_Thesis_V2/app/services/notification_service.py` — opt-in Telegram Bot & HTTPS webhook, zero-PII bilingual notices).
-  - [ ] Student tuition / fee payment tracking (if needed by the school — decision tracked in `doce/SCHOOL_PILOT_CHECKLIST.md`).
+  - [ ] Student tuition / fee payment tracking (if needed by the school — decision tracked in `docs/SCHOOL_PILOT_CHECKLIST.md`).
   - [x] Printable class timetables (`/admin/academic/timetable/print`), timetable CSV export (`/admin/academic/timetable/export.csv`), and attendance summary CSV export (`/admin/academic/attendance/students/<student_id>/<term_id>/export.csv`).
 
 **Done when:** The school signs off on academic rules, report formats, and pilot testing.
@@ -93,9 +93,9 @@ This checklist turns the system review into a step-by-step plan you can follow a
 ## Priority 4 — Quick Wins (Developer Experience)
 
 ### 7. Repository & Local Dev Cleanups
-- [ ] Rename the `doce/` folder to `docs/` and update links in `README.md`.
-- [ ] Add a root `Makefile` or `./scripts/dev.sh` script to start both Flask and Next.js with a single command instead of two manual terminals.
-- [ ] Keep the knowledge graph fresh by running `graphify update .` after code changes.
+- [x] Rename the `doce/` folder to `docs/` and update links in `README.md`.
+- [x] Add a root `Makefile` or `./scripts/dev.sh` script to start both Flask and Next.js with a single command instead of two manual terminals.
+- [x] Keep the knowledge graph fresh by running `graphify update .` after code changes.
 
 ---
 
@@ -109,4 +109,4 @@ This checklist turns the system review into a step-by-step plan you can follow a
 | 4 | Hybrid UI consistency | Medium | Done |
 | 5 | Refactor large backend files | Medium | Done |
 | 6 | School policy sign-off & features | Pre-launch | Tech ready (awaiting school sign-off) |
-| 7 | `doce/` rename & one-command dev script | Quick win | Not started |
+| 7 | `docs/` rename & one-command dev script | Quick win | Done |
