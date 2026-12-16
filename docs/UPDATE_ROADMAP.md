@@ -24,7 +24,7 @@ This checklist turns the system review into a step-by-step plan you can follow a
 - [x] Create `.github/workflows/ci.yml` triggered on `push` and `pull_request` to `main`.
 - [x] Add a **Frontend** job that runs `npm ci`, `npm run typecheck`, `npm run lint`, and `npm run build` in `frontend/web`.
 - [x] Add a **Backend & Integration** job with PostgreSQL 18 that runs `frontend/scripts/test_backend.sh` and `pytest integration/tests`.
-- [ ] Verify the workflow passes on GitHub and optionally enable branch protection on `main`.
+- [x] Verify the workflow passes on GitHub and optionally enable branch protection on `main`. *(Verified green on GitHub Actions run `49726555621`: Backend & Integration on PostgreSQL 18, Frontend, and Docker Compose validation all passed.)*
 
 **Done when:** Every push and pull request automatically runs frontend and backend checks on GitHub.
 
@@ -104,7 +104,7 @@ This checklist turns the system review into a step-by-step plan you can follow a
 | # | Item | Priority | Status |
 | --- | --- | --- | --- |
 | 1 | Production Docker for Next.js + Flask | High | Done |
-| 2 | GitHub Actions CI/CD | High | Done (verify first GitHub run) |
+| 2 | GitHub Actions CI/CD | High | Done |
 | 3 | Playwright E2E tests | Medium | Done |
 | 4 | Hybrid UI consistency | Medium | Done |
 | 5 | Refactor large backend files | Medium | Done |
