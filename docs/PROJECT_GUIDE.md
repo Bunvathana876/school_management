@@ -1,6 +1,6 @@
 # School Management System: project guide
 
-This guide describes what is implemented in this repository as of 16 December 2026. It is a school management demonstration with separate workspaces for administrators, teachers, students, and parents. The example data and report cards are **synthetic**; they are not approved school records.
+This guide describes what is implemented in this repository as of 21 December 2026. It is a school management demonstration with separate workspaces for administrators, teachers, students, and parents. The example data and report cards are **synthetic**; they are not approved school records.
 
 ## The short explanation
 
@@ -112,8 +112,8 @@ Open `http://127.0.0.1:3100`. The demo account details are generated locally in 
 
 - The local database and accounts are for demonstrations. They are not a production school database.
 - School grading rules, report format, and some policy decisions still need approval by the intended school. PDF report cards are marked **Sample / Demonstration**.
-- The root Docker Compose stack includes Next.js, Flask, Nginx, and PostgreSQL. Local container checks have been recorded, but a live school host, backup restore, and full HTTPS role workflows have not been verified for release.
+- The root Docker Compose stack includes Next.js, Flask, Nginx, and PostgreSQL 18. Local HTTPS user flows and a clean-database PostgreSQL backup/restore drill are automated via `./scripts/verify_docker_stack.sh` (`make verify-docker`), while a real production host with real DNS/TLS and off-host encrypted backups still needs operator verification.
 - English and Khmer can be selected in the Next.js workspace; Flask forms and PDFs keep their own existing presentation.
-- GitHub Actions runs backend, integration, frontend, and Compose configuration checks. Playwright smoke tests are available with `npm run test:e2e` against a seeded app; they are not in the current CI workflow. These checks do not replace a school pilot or a live deployment check.
+- GitHub Actions runs backend (702 tests), integration (71 tests), frontend typecheck/lint/build, Compose configuration validation, and all 7 Playwright browser E2E smoke flows on every push and pull request. These checks do not replace a school pilot or a live deployment check.
 
 For the remaining work in order, read the [update roadmap](UPDATE_ROADMAP.md) and [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md). Earlier verification details are in [frontend verification](../frontend/docs/VERIFICATION.md) and the [backend README](../SMS_Thesis_V2/README.md).

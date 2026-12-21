@@ -1,18 +1,18 @@
 # School Management System: next steps
 
-Checked on 16 December 2026. The app is a working demonstration with synthetic data. Use the steps below before a school puts real student records into it. The [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md) is the place to record approvals and pilot results.
+Checked on 21 December 2026. The app is a working demonstration with synthetic data. Use the steps below before a school puts real student records into it. The [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md) is the place to record approvals and pilot results.
 
 ## Review verdict
 
-**Good foundation for a thesis demonstration; more work is needed for real school use.** The five roles, academic workflows, access checks, sample reports, local development setup, and automated checks are already present. Do not add a large new feature now. Finish the release checks below and let the intended school decide which extra features are useful.
+**Technically verified for a thesis demonstration and pilot; school sign-off and live host verification are still required before real student records.** The five roles, academic workflows, access checks, sample reports, local development setup, combined Docker HTTPS stack, PostgreSQL backup/restore drill, and CI checks (backend, integration, frontend, Compose, and all 7 Playwright E2E browser flows) are implemented and verified green. Do not add a large new feature now. Let the intended school complete policy sign-off and pilot validation first.
 
-The most important unfinished work is school approval of academic and privacy rules, browser tests for a saved teacher attendance change and a denied student-record request, a test-account pilot, an approved report card, and a verified live deployment with a successful backup restore. These are unverified gates, not confirmed defects. The existing Playwright smoke suite passed five flows in the 16 December UI handoff; this review ran `npm run typecheck` and `npm run lint` successfully. It did not rerun backend tests, the production build, Playwright, or a live deployment.
+The remaining release gates are owned by the school and deployment operator: school approval of academic, guardian-access, and privacy rules (Step 1), a test-account school pilot (Step 3), an approved official report card template after sign-off (Step 4), and live-host verification with real DNS, TLS, and encrypted off-host backup restore (Step 5).
 
 ## What is already in place
 
-- The root [Docker Compose stack](../docker-compose.yml) connects Nginx, Next.js, Flask, and PostgreSQL. Local container and HTTPS infrastructure checks are recorded; a live production host has not been verified.
-- [GitHub Actions](../.github/workflows/ci.yml) runs backend and integration tests with PostgreSQL 18, frontend typecheck/lint/build, and Compose configuration validation on pushes and pull requests. [Run 49727672429](https://github.com/Bunvathana876/school_management/actions/runs/49727672429) passed for commit `d03e3f4`.
-- [Playwright smoke tests](../frontend/web/e2e/smoke.spec.ts) cover anonymous redirect, academic admin MFA, teacher page views, a student denied access to an admin endpoint, and student/parent PDF downloads. They can be run with `npm run test:e2e` after starting a seeded app. They are not part of the current GitHub Actions workflow.
+- The root [Docker Compose stack](../docker-compose.yml) connects Nginx (TLS), Next.js, Flask, and PostgreSQL 18. Verified locally over HTTPS via [`./scripts/verify_docker_stack.sh`](../scripts/verify_docker_stack.sh) (`make verify-docker`): zero published ports on `web`/`db`, HTTP 308 to HTTPS, unknown host rejection, security headers, all 7 Playwright user flows over HTTPS (including login, MFA, Next.js sign-out, PDF downloads, attendance submit, and cross-role/IDOR denial), and a clean-database PostgreSQL 18 backup and restore drill (`alembic_version 0010` and Khmer UTF-8 round-trip verified identical). A live production host with real DNS/TLS still needs operator verification.
+- [GitHub Actions](../.github/workflows/ci.yml) runs backend (702 tests) and integration (71 tests) with PostgreSQL 18, frontend typecheck/lint/build, Compose configuration validation, and the full 7-flow Playwright browser E2E suite on pushes and pull requests. [Run 50722905009](https://github.com/Bunvathana876/school_management/actions/runs/50722905009) passed all four jobs for commit `5853042`.
+- [Playwright smoke tests](../frontend/web/e2e/smoke.spec.ts) cover anonymous redirect, academic admin MFA and Flask CSRF form access, teacher views and Next.js-to-Flask HTTPS sign-out, student cross-role API denial and own PDF download, parent linked-child PDF download, teacher attendance submission with reload persistence, and student/parent IDOR denial via changed object IDs.
 - The Flask and Next.js interfaces have a shared visual style. Large backend modules were split into smaller files. Local development can start with `./scripts/dev.sh` or `make dev`.
 
 ## Step 1 — Approve the school's rules
@@ -30,15 +30,15 @@ The most important unfinished work is school approval of academic and privacy ru
 
 **Owner:** Developer. Use synthetic accounts and the seeded local database.
 
-1. Compare the signed school rules with the demonstration policy. If they differ, implement and test the approved rules without changing frozen or published history.
-2. Run the existing Playwright smoke suite against the local app with `cd frontend/web && npm run test:e2e`.
-3. Add and run a browser test that submits teacher attendance and verifies the saved result.
-4. Add and run a browser test that attempts to open another student's record using a changed object ID and confirms access is denied.
-5. On the combined Docker stack over HTTPS, verify login, MFA, a permitted PDF download, and a denied cross-role request. The recorded container checks so far cover infrastructure, not all four of these user flows.
-6. Save the commands, results, and any defects without credentials or real student data.
-7. Once the two new browser tests pass reliably on a seeded app, add the smoke suite to CI so later changes are checked automatically.
+1. Compare the signed school rules with the demonstration policy. If they differ, implement and test the approved rules without changing frozen or published history. *(Pending Step 1 school sign-off.)*
+2. **Verified (21 Dec 2026):** Full Playwright smoke suite passes locally (`cd frontend/web && npm run test:e2e` — 7/7 passed) and in GitHub Actions CI.
+3. **Verified (21 Dec 2026):** Added and passed browser test submitting teacher attendance and confirming persisted marks and remark after reload.
+4. **Verified (21 Dec 2026):** Added and passed browser test confirming student and parent access denial when tampering with `student_id` or another student's report `result_id`.
+5. **Verified (21 Dec 2026):** On the combined Docker stack over HTTPS (`./scripts/verify_docker_stack.sh`), verified all 7 browser flows (login, MFA, Next.js HTTPS sign-out, permitted PDF downloads, teacher attendance submission, denied cross-role and IDOR requests), security headers, port isolation, and a PostgreSQL 18 backup and clean-database restore drill. Fixed a `Referrer-Policy` mismatch (`no-referrer` -> `strict-origin-when-cross-origin`) on Next.js routes that would otherwise block HTTPS CSRF-protected sign-out.
+6. **Verified (21 Dec 2026):** Commands and results recorded above without credentials or real student data.
+7. **Verified (21 Dec 2026):** Added the 7-flow Playwright smoke suite to [GitHub Actions CI](../.github/workflows/ci.yml) (`e2e` job passed green in run `50722905009`).
 
-**Complete when:** Each flow has recorded passing evidence, any failures are fixed and rerun, and the reliable smoke suite runs in CI.
+**Complete when:** Any rule changes from Step 1 are implemented and retested (all developer browser, HTTPS Docker, backup/restore drill, and CI checks are complete).
 
 ## Step 3 — Run a school pilot
 
