@@ -2,6 +2,12 @@
 
 Checked on 16 December 2026. The app is a working demonstration with synthetic data. Use the steps below before a school puts real student records into it. The [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md) is the place to record approvals and pilot results.
 
+## Review verdict
+
+**Good foundation for a thesis demonstration; more work is needed for real school use.** The five roles, academic workflows, access checks, sample reports, local development setup, and automated checks are already present. Do not add a large new feature now. Finish the release checks below and let the intended school decide which extra features are useful.
+
+The most important unfinished work is school approval of academic and privacy rules, browser tests for a saved teacher attendance change and a denied student-record request, a test-account pilot, an approved report card, and a verified live deployment with a successful backup restore. These are unverified gates, not confirmed defects. The existing Playwright smoke suite passed five flows in the 16 December UI handoff; this review ran `npm run typecheck` and `npm run lint` successfully. It did not rerun backend tests, the production build, Playwright, or a live deployment.
+
 ## What is already in place
 
 - The root [Docker Compose stack](../docker-compose.yml) connects Nginx, Next.js, Flask, and PostgreSQL. Local container and HTTPS infrastructure checks are recorded; a live production host has not been verified.
@@ -16,8 +22,9 @@ Checked on 16 December 2026. The app is a working demonstration with synthetic d
 1. Review the proposed K–12 grading formula, letter bands, ranking, and attendance rules. Review short-course rules only if short courses will be used.
 2. Review a Khmer/English sample report card and decide the exact text, fields, layout, and signatures.
 3. Record each approved rule, approver, and date in the [school pilot checklist](SCHOOL_PILOT_CHECKLIST.md). Record any disagreement as an open decision.
+4. Confirm who may create or revoke guardian links, how a guardian is verified, and how student records are retained or removed. Record the responsible school owner and procedure before real data is imported.
 
-**Complete when:** The school has signed off on the rules and report layout. Until then, keep the sample report template and synthetic data.
+**Complete when:** The school has signed off on the academic rules, report layout, guardian access, and student-data procedure. Until then, keep the sample report template and synthetic data.
 
 ## Step 2 — Match approved rules and finish browser checks
 
@@ -29,8 +36,9 @@ Checked on 16 December 2026. The app is a working demonstration with synthetic d
 4. Add and run a browser test that attempts to open another student's record using a changed object ID and confirms access is denied.
 5. On the combined Docker stack over HTTPS, verify login, MFA, a permitted PDF download, and a denied cross-role request. The recorded container checks so far cover infrastructure, not all four of these user flows.
 6. Save the commands, results, and any defects without credentials or real student data.
+7. Once the two new browser tests pass reliably on a seeded app, add the smoke suite to CI so later changes are checked automatically.
 
-**Complete when:** Each flow has recorded passing evidence, and any failures are fixed and rerun.
+**Complete when:** Each flow has recorded passing evidence, any failures are fixed and rerun, and the reliable smoke suite runs in CI.
 
 ## Step 3 — Run a school pilot
 

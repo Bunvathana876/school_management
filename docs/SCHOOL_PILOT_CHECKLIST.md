@@ -12,10 +12,14 @@ Follow the order in the [update roadmap](UPDATE_ROADMAP.md): approve rules, matc
 - [ ] **Short Course Grading Formula**: If short courses are in scope, confirm module normalization rules and passing percentage threshold; otherwise record that they are deferred.
 - [ ] **Letter Grade Bands & Ranking**: Confirm the official A–F thresholds and competition ranking tie-break rules.
 - [ ] **Attendance Rules**: Confirm whether excused absences are included in the attendance denominator, late-arrival handling, and the warning threshold percentage.
+- [ ] **Guardian Access**: Confirm who verifies a guardian, grants or revokes a link, and handles a disputed link.
+- [ ] **Student Data Handling**: Confirm which records are necessary, who can access them, and the school's retention and removal procedure before importing real data.
 
 **Approved by (Academic Director):** ___________________________  **Date:** _______________
 
 **Policy document or decision record:** ___________________________
+
+**Guardian/data procedure approved by (School Owner):** ___________________________  **Date:** _______________
 
 ---
 
