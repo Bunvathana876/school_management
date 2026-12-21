@@ -458,8 +458,10 @@ def seed_records(flask_app, creds: dict) -> int:
                 ],
             },
             lessons={
-                "MATH-07": [(0, time(8, 0), time(9, 0)), (2, time(9, 15), time(10, 15))],
-                "KHM-07": [(4, time(8, 0), time(9, 0))],
+                # Overlapping 48-hour edit windows keep at least one editable lesson
+                # available at every hour of the week (Mon/Wed/Fri/Sat).
+                "MATH-07": [(0, time(8, 0), time(9, 0)), (2, time(8, 0), time(9, 0))],
+                "KHM-07": [(4, time(8, 0), time(9, 0)), (5, time(10, 0), time(11, 0))],
             },
             scored_subjects={"MATH-07": "draft", "KHM-07": "submitted"},
         )

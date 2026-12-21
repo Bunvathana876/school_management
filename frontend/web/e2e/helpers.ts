@@ -47,18 +47,53 @@ export function generateTotp(secret: string, stepOffset = 0): string {
 }
 
 export function loadDemoAccounts(): Record<string, DemoAccount> {
-  const credPath = resolve(process.cwd(), "..", ".runtime", "credentials.json");
+  const credPath =
+    process.env.E2E_CREDENTIALS_PATH ??
+    resolve(process.cwd(), "..", ".runtime", "credentials.json");
   const raw = JSON.parse(readFileSync(credPath, "utf-8")) as {
     accounts: Record<string, DemoAccount>;
   };
   return raw.accounts;
 }
 
+const lastTotpStepByUser = new Map<string, number>();
+
+async function submitTotp(page: Page, userCode: string, secret: string): Promise<void> {
+  const submitCode = async (stepOffset: number): Promise<boolean> => {
+    const step = Math.floor(Date.now() / 1000 / 30) + stepOffset;
+    const code = generateTotp(secret, stepOffset);
+    await page.locator('input[name="code"]').fill(code);
+    await page.locator('input[name="submit"]').click();
+    await page.waitForLoadState("networkidle");
+    if (!new URL(page.url()).pathname.startsWith("/mfa")) {
+      lastTotpStepByUser.set(userCode, step);
+      return true;
+    }
+    return false;
+  };
+
+  const nowStep = Math.floor(Date.now() / 1000 / 30);
+  const previous = lastTotpStepByUser.get(userCode) ?? -1;
+
+  // Try current step first unless this process already consumed it, then +1
+  // (the backend accepts current, current - 1, and current + 1 with replay tracking).
+  for (const offset of previous >= nowStep ? [1] : [0, 1]) {
+    if (await submitCode(offset)) return;
+  }
+
+  // Both current and current + 1 were already consumed (e.g., right after seed-demo
+  // step-up). Wait for the next 30-second boundary so current + 1 advances.
+  const msUntilNextStep = 30_000 - (Date.now() % 30_000) + 500;
+  await page.waitForTimeout(msUntilNextStep);
+  if (await submitCode(1)) return;
+  throw new Error(`MFA verification did not complete for ${userCode}`);
+}
+
 export async function signIn(page: Page, userCode: string): Promise<DemoAccount> {
   const accounts = loadDemoAccounts();
   const account = accounts[userCode];
   if (!account) {
-    throw new Error(`Demo account ${userCode} not found in frontend/.runtime/credentials.json`);
+    throw new Error(`Demo account ${userCode} not found in credentials file`);
   }
 
   await page.goto("/login");
@@ -68,9 +103,7 @@ export async function signIn(page: Page, userCode: string): Promise<DemoAccount>
 
   if (account.totp_secret) {
     await page.waitForURL(/\/mfa\/verify/);
-    const code = generateTotp(account.totp_secret);
-    await page.locator('input[name="code"]').fill(code);
-    await page.locator('input[name="submit"]').click();
+    await submitTotp(page, userCode, account.totp_secret);
   }
 
   await page.waitForURL((url) => !url.pathname.startsWith("/login") && !url.pathname.startsWith("/mfa"));

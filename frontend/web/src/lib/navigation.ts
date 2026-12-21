@@ -54,7 +54,7 @@ const NAV: Record<Role, NavGroup[]> = {
       group: "Examinations & reports",
       items: [
         { label: "Grading setup", href: "/admin/academic/grading", icon: "scroll-text", active: false, flask: true },
-        { label: "Gradebooks", href: "/admin/academic/gradebooks", icon: "clipboard-check", active: false },
+        { label: "Gradebooks", href: "/admin/academic/gradebooks", icon: "clipboard-check", active: false, flask: true },
         { label: "Publications", href: "/admin/academic/publications", icon: "file-text", active: false },
         { label: "Report cards", href: "/admin/academic/reports", icon: "file-text", active: false },
       ],
