@@ -1,4 +1,4 @@
-.PHONY: dev test-backend test-integration test-frontend test-e2e graph
+.PHONY: dev test-backend test-integration test-frontend test-e2e verify-docker graph
 
 dev:
 	./scripts/dev.sh
@@ -14,6 +14,9 @@ test-frontend:
 
 test-e2e:
 	cd frontend/web && npm run test:e2e
+
+verify-docker:
+	./scripts/verify_docker_stack.sh
 
 graph:
 	graphify update .

@@ -31,6 +31,14 @@ test.describe("School Management System E2E smoke flows", () => {
     await page.goto("/teacher/gradebooks");
     await expect(page).toHaveURL(/\/teacher\/gradebooks/);
     await expect(page.locator("main")).toBeVisible();
+
+    // Sign out from a Next.js workspace page (verifies CSRF + HTTPS Referrer-Policy).
+    await page.getByRole("button", { name: "Sign out" }).first().click();
+    await expect(page).toHaveURL(/\/login/);
+    const afterLogout = await page.request.get("/api/session", {
+      headers: { Accept: "application/json" },
+    });
+    expect(afterLogout.status()).toBe(403);
   });
 
   test("student cannot access admin endpoints and can download own report PDF", async ({ page }) => {

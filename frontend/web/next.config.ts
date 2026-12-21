@@ -58,7 +58,7 @@ const config: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // Defense in depth for Next.js-rendered pages. Flask sets its own CSP
           // on the pages it serves; this covers the ones Next.js renders.
           // 'unsafe-inline' is required by Next.js's inline bootstrap/styles.
