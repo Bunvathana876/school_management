@@ -99,7 +99,15 @@ export async function signIn(page: Page, userCode: string): Promise<DemoAccount>
   await page.goto("/login");
   await page.locator('input[name="identifier"]').fill(account.user_code);
   await page.locator('input[name="password"]').fill(account.password);
-  await page.locator('input[name="submit"]').click();
+  await Promise.all([
+    page.waitForLoadState("networkidle"),
+    page.locator('input[name="submit"]').click(),
+  ]);
+
+  if (new URL(page.url()).pathname.startsWith("/login")) {
+    const alert = await page.locator('main [role="alert"]').first().textContent().catch(() => "");
+    throw new Error(`Sign-in rejected for ${userCode}: ${(alert ?? "").trim() || "stayed on /login"}`);
+  }
 
   if (account.totp_secret) {
     await page.waitForURL(/\/mfa\/verify/);
